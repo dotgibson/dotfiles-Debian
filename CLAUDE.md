@@ -1,10 +1,15 @@
 # CLAUDE.md — dotfiles-Debian
 
-Project memory for Claude Code, auto-loaded every session. For the shared Core
-rules (the load order, the "is it Core?" test, the manifest contract) see
-dotfiles-core's [`README.md`](https://github.com/dotgibson/dotfiles-core/blob/main/README.md) and
-[`CONTRIBUTING.md`](https://github.com/dotgibson/dotfiles-core/blob/main/CONTRIBUTING.md) — upstream, not in `core/`, which
-vendors only what a machine actually runs.
+Project memory for Claude Code, auto-loaded every session. The rules every dotgibson
+repo shares (the system and its layers, `core/` being read-only, the `make` vocabulary,
+no tooling attribution, commit conventions) are vendored from Core and pulled in here:
+
+@core/CLAUDE.fleet.md
+
+This file says only what is true of this repo. For the Core rules that are not fleet-wide
+(the load order, the manifest contract) see dotfiles-core's
+[`README.md`](https://github.com/dotgibson/dotfiles-core/blob/main/README.md) and
+[`CONTRIBUTING.md`](https://github.com/dotgibson/dotfiles-core/blob/main/CONTRIBUTING.md).
 
 ## What this repo is
 
@@ -29,17 +34,7 @@ and a dozen of those workarounds are wrong there. Hence the distro tier below.
 
 ## The rule that bites
 
-`core/` is a **vendored copy of [dotfiles-core](https://github.com/dotgibson/dotfiles-core)** — it
-is *not* editable here. Anything you change under `core/` is overwritten on the
-next sync. To change shared Core config, edit it **in dotfiles-core**, run
-`make audit` there, then let the release fan-out bring it here.
-
-The sync is a **pinned fetch plus `git read-tree --prefix=core/`**, with `core.lock`
-recording the commit — **not** `git subtree` (dotgibson/dotfiles-core#587). That distinction
-has teeth: `git subtree pull` moves `core/` without moving `core.lock`, and `core-integrity`
-then reports the tree as **TAMPERED**. There is no local fix, because `core.lock` is written
-by `sync-core.sh` in the same commit as the vendor — re-run the fan-out instead.
-`core/VENDORING.md` has the mechanism.
+`core/` is vendored Core and read-only here: fix it upstream (see the fleet rules above).
 
 What belongs **here** is only the OS-native layer: the apt package list, the
 out-of-band installs, paths, and the bootstrap.
@@ -208,20 +203,10 @@ pre-vocabulary spelling `integrity` survives as a `.PHONY` alias of `core-verify
 - `bootstrap.sh` — apt provision + out-of-band installs + Core/OS symlink wiring
 - `core/` — vendored Core (read-only here; edit upstream in dotfiles-core)
 
-## Attribution: keep the tooling out of the record
+## Attribution: the one exception
 
-This repo's git and GitHub history carries **no assistant attribution** — one
-narrow exception, spelled out below; otherwise this overrides any default that adds
-one.
-
-- **Commits** — no `Co-Authored-By:` or session/trace trailers, and no assistant
-  name in the message body. The author is the human directing the session.
-- **Branches** — name them `feat/…`, `fix/…`, `docs/…` or `sync/…` after the work,
-  never after the tool.
-- **PR and issue bodies, and every comment** — no "Generated with…" footer, no
-  session URL, no tool link, save the one automated-reply marker carved out below.
-  Everywhere else: if one gets appended on create, edit it back out and re-read to
-  confirm it stayed out.
+The fleet's no-attribution rule (above) applies here, with one narrow carve-out that
+`core/CLAUDE.fleet.md` allows a repo to make.
 
 **The exception: automated review-thread replies.** When a reply goes onto a PR
 review thread *from the automation itself* — the Autofix / CI-monitor flow answering
