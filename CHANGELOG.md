@@ -12,20 +12,6 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ## [Unreleased]
 
-### Fixed
-
-- **Kali no longer gets `unattended-upgrades` configured.** `os/debian.kali.capabilities`
-  declares that Kali must not upgrade unattended (engagement boxes are updated by hand
-  between ops), but `bootstrap.sh` still installed `unattended-upgrades` and wrote
-  `/etc/apt/apt.conf.d/20auto-upgrades` on every Kali run that did not pass
-  `--no-unattended`. The step now skips itself on `ID=kali`, keyed on the same `$OS_ID`
-  as the package tier, and `--dry-run` says so. The `unattended-upgrades` package itself
-  is now `# skip:kali` in `install/packages.txt` too, so its debconf default cannot turn
-  it on behind the bootstrap's back (Kali resolves 44 names, down from 45). Ubuntu and
-  Debian are unchanged. A Kali
-  box bootstrapped before this keeps the file it already has; delete
-  `/etc/apt/apt.conf.d/20auto-upgrades` to undo it.
-
 ### Added
 
 - **`jc` joins the apt base stack** (dotgibson/dotfiles-core#1208) — kellyjonbrazil's
@@ -168,6 +154,18 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   lane; vendor-signed apt repos (Charm, 1Password) are used instead.
 
 ### Fixed
+
+- **Kali no longer gets `unattended-upgrades` configured.** `os/debian.kali.capabilities`
+  declares that Kali must not upgrade unattended (engagement boxes are updated by hand
+  between ops), but `bootstrap.sh` still installed `unattended-upgrades` and wrote
+  `/etc/apt/apt.conf.d/20auto-upgrades` on every Kali run that did not pass
+  `--no-unattended`. The step now skips itself on `ID=kali`, keyed on the same `$OS_ID`
+  as the package tier, and `--dry-run` says so. The `unattended-upgrades` package itself
+  is now `# skip:kali` in `install/packages.txt` too, so its debconf default cannot turn
+  it on behind the bootstrap's back (Kali resolves 44 names, down from 45). Ubuntu and
+  Debian are unchanged. A Kali
+  box bootstrapped before this keeps the file it already has; delete
+  `/etc/apt/apt.conf.d/20auto-upgrades` to undo it.
 
 - **`TOOLS_OPTIN` opts `yazi` and `viddy` in on both editions** (dotgibson/dotfiles-core#1239).
   dotgibson/dotfiles-core#1210 corrected PORTING-MATRIX.md's Kali cells for both tools from
