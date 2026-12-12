@@ -126,6 +126,14 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Changed
 
+- **tmux auto-attaches over ssh too** (`os/debian.zsh`). The `$SSH_CONNECTION` skip is gone:
+  an ssh login lands in the persistent `main` session, so a dropped link no longer loses your
+  work. The skip existed to avoid nested tmux; Core now handles nesting itself (the outer tmux
+  goes passthrough for the length of the ssh and the bar here shows `󰒋 <host> · L2`,
+  dotgibson/dotfiles-core#1318). `DEBIAN_NO_TMUX` / `DOTFILES_NO_AUTOTMUX` still opt out.
+  Merge after the Core release carrying #1318 has synced here, or the first ssh login nests
+  the old way.
+
 - **`bootstrap.sh` runs on Core's bootstrap driver, `blib_main`** (dotgibson/dotfiles-core#986).
   The shared half — the flag loop, the escalator, the sudo keepalive, the Core symlink
   surface, the OS overlays, the managed `~/.zshrc`, the login shell, the closing report — now
