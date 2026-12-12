@@ -152,6 +152,7 @@ links-only: ## Re-wire the symlinks on THIS machine (no apt, no downloads)
 
 packages-check: ## Do all install/packages.txt names resolve, and clear their version floors?
 	@./test/check-packages.sh install/packages.txt
+	@./test/check-packages.sh install/desktop-packages.txt
 
 # ONE suite, several scripts, and none is a rename of another: `packages-check` is the
 # fleet verb for "resolve the package list", `tool-floors` the presence-guard check below

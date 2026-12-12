@@ -1,0 +1,69 @@
+# desktop/alacritty/alacritty.toml — the Kali desktop's terminal, linked to
+# ~/.config/alacritty/alacritty.toml.
+#
+# A port of dotfiles-MacBook/ghostty/config: TokyoNight Storm, ~0.75 opacity,
+# CaskaydiaCove Nerd Font with ligatures, bar cursor, 12px padding, the same
+# ctrl/shift+enter CSI-u sequences. Why Alacritty and not Ghostty on this box: it is
+# a Proxmox VM seen over RDP, so every terminal renders through software OpenGL, and
+# Alacritty is the lightest of them and in Kali's apt (Ghostty is not). Tabs and splits
+# come from tmux, as they do everywhere else in the fleet.
+#
+# Not ported (no Alacritty equivalent): background blur (picom's job, and off without a
+# GPU), the space.glsl shader, the quick terminal (i3's alt-space scratchpad instead).
+# Colours are Tokyo Night Storm tokens from dotfiles-core theme/palette.toml.
+
+[window]
+opacity = 0.75
+padding = { x = 12, y = 12 }
+dynamic_padding = true
+decorations = "None"
+
+[font]
+normal = { family = "CaskaydiaCove Nerd Font", style = "Regular" }
+bold = { family = "CaskaydiaCove Nerd Font", style = "Bold" }
+italic = { family = "CaskaydiaCove Nerd Font", style = "Italic" }
+size = 12.0
+
+[cursor]
+style = { shape = "Beam", blinking = "On" }
+
+[mouse]
+hide_when_typing = true
+
+[colors.primary]
+background = "#24283b"
+foreground = "#c0caf5"
+
+[colors.selection]
+background = "#2e3c64"
+foreground = "#c0caf5"
+
+[colors.normal]
+black = "#1d202f"
+red = "#f7768e"
+green = "#9ece6a"
+yellow = "#e0af68"
+blue = "#7aa2f7"
+magenta = "#bb9af7"
+cyan = "#7dcfff"
+white = "#a9b1d6"
+
+[colors.bright]
+black = "#414868"
+red = "#f7768e"
+green = "#9ece6a"
+yellow = "#e0af68"
+blue = "#7aa2f7"
+magenta = "#bb9af7"
+cyan = "#7dcfff"
+white = "#c0caf5"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Control"
+chars = "\u001b[13;5u"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001b[13;2u"
