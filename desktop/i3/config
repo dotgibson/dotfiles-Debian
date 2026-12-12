@@ -80,6 +80,11 @@ for_window [class="^(dropdown|com\.dotgibson\.dropdown)$"] floating enable, resi
 exec --no-startup-id ~/.config/i3/term --dropdown
 # alt-/: app launcher (Raycast's place on the Mac)
 bindsym $mod+slash exec --no-startup-id rofi -show drun
+# the app menu from the keys Windows and Kali use for it: the Menu key, or tap Super
+bindsym Menu exec --no-startup-id rofi -show drun
+bindsym --release Super_L exec --no-startup-id rofi -show drun
+# browser (also the globe button on the bar)
+bindsym $mod+b exec --no-startup-id ~/.config/i3/browser
 
 # ── modes ─────────────────────────────────────────────────────────────────────
 mode "resize" {

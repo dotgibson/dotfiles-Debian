@@ -1,0 +1,7 @@
+#!/bin/sh
+# desktop/i3/browser — open the default web browser (Firefox ESR on Kali).
+# The bar's globe button and alt-b both call this.
+for b in x-www-browser firefox-esr firefox chromium; do
+  command -v "$b" >/dev/null 2>&1 && exec "$b" "$@"
+done
+exec rofi -e "No web browser found (install firefox-esr)"

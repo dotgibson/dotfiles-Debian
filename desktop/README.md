@@ -121,13 +121,23 @@ by hand and restart the display manager.
 | session | `xsession` → `~/.xsession` | — |
 | screen fit (resolution, DPI, resize, SPICE agent) | `i3/display-mode`, `i3/display-setup`, `i3/screen-watch`, `i3/spice-agent` | (automatic on macOS / Windows) |
 
+## Getting around without the keys
+
+The left island starts with three buttons: the **Kali logo** opens the app menu
+(right-click it to reload the bar), **>_** opens a terminal, and the **globe** opens
+the browser. The **Menu** key or a tap of **Super** also opens the app menu.
+
+A right-click on the empty desktop does nothing: i3 keeps those clicks for itself, and
+Xfce's desktop (xfdesktop) cannot run underneath it, because i3 floats xfdesktop's
+full-screen window over every other window.
+
 ## Keys (Alt, the same as AeroSpace)
 
 `alt-hjkl` focus · `alt-shift-hjkl` move · `alt-u/p/o/i` resize · `alt-r` resize mode ·
 `alt-v` split direction · `alt-f` fullscreen · `alt-shift-space` float · `alt-shift-q`
 close · `alt-1..5` workspace · `alt-shift-1..5` move there · `alt-a/s` prev/next ·
 `alt-d` back-and-forth · `alt-enter` terminal · `alt-space` drop-down terminal (Ghostty's
-quick terminal) · `alt-/` launcher (rofi, Raycast's role) · `alt-shift-r` reload.
+quick terminal) · `alt-/` launcher (rofi, Raycast's role) · `alt-b` browser · `alt-shift-r` reload.
 
 Over RDP the client has to pass Alt through. From the Mac, Option is Alt. From Windows,
 `alt-tab` stays on the host unless the RDP window is full screen.
