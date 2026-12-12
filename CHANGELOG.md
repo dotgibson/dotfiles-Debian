@@ -203,6 +203,8 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   island cut off "PM" (230px is now 270px), and the 40% / 30% side islands left most of
   their length empty. `desktop/i3/display-setup` now sizes them at 600px and 640px,
   scaled for DPI, and falls back to the old shares on a narrow screen.
+- **Clicking the bar's Kali logo reloads the bar**, as the Apple logo does in
+  sketchybar. It used to open the rofi launcher, which stays on `alt-/`.
 
 - **The Kali desktop on a full-screen SPICE console** (found on the first real login).
   `--desktop` now installs `xserver-xorg-input-all`, without which a minimal Kali's
