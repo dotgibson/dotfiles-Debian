@@ -252,7 +252,7 @@ bootstrap_guard() {
 OUT_OF_BAND_TOOLS=(
   nvim tree-sitter starship lazygit atuin mise uv ty
   dust xh procs yq difft glow gum doggo sesh carapace op
-  delta hexyl
+  delta hexyl nerdfont
 )
 TOOL_PINS="$DOTFILES/install/tool-versions.env"
 if [[ -r "$TOOL_PINS" ]]; then
@@ -446,6 +446,29 @@ verified_tree_install() {
   mv "$top" "$dest"
   ln -sfn "$dest/$relbin" "$HOME/.local/bin/$bin"
   blib_ok "$bin → ~/.local/opt/$optdir (linked into ~/.local/bin)"
+}
+
+# install_nerd_font — the patched CaskaydiaCove family into ~/.local/share/fonts.
+# Presence is asked of fontconfig, not of PATH, so a re-run downloads nothing. Same
+# fetch + sha256 gate as every other pin (_vi_fetch); an empty or malformed pin fails
+# closed and lands in the closing report.
+install_nerd_font() {
+  local dest="$HOME/.local/share/fonts/CaskaydiaCoveNerdFont" tmp=""
+  if command -v fc-list >/dev/null 2>&1 && fc-list 2>/dev/null | grep -q 'CaskaydiaCove Nerd Font'; then
+    return 0
+  fi
+  [[ -n "$NERDFONT_VERSION" ]] || { note_fail "nerdfont: NERDFONT_VERSION unset — SKIPPED"; return 0; }
+  _vi_fetch nerdfont \
+    "https://github.com/ryanoasis/nerd-fonts/releases/download/v${NERDFONT_VERSION}/CascadiaCode.tar.xz" \
+    "$NERDFONT_SHA256" tmp || return 0
+  trap 'trap - RETURN; rm -rf "$tmp" || true' RETURN
+  mkdir -p "$dest"
+  if ! tar -xJf "$tmp/asset" -C "$dest" --wildcards '*.ttf' 2>/dev/null; then
+    note_fail "nerdfont: could not unpack CascadiaCode.tar.xz — SKIPPED"
+    return 0
+  fi
+  command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$dest" >/dev/null 2>&1
+  blib_ok "CaskaydiaCove Nerd Font → ${dest/#"$HOME"/\~}"
 }
 
 _dotfiles_go_install() { # <import-path@version> <binary-name>
@@ -667,6 +690,11 @@ bootstrap_provision() {
   verified_install hexyl \
     "https://github.com/sharkdp/hexyl/releases/download/v${HEXYL_VERSION}/hexyl-v${HEXYL_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
     "$HEXYL_SHA256"
+
+  # CaskaydiaCove Nerd Font — Kali desktop only (see install/tool-versions.env).
+  if [[ "$OS_ID" == kali ]] && ! blib_is_wsl; then
+    install_nerd_font
+  fi
 
   # Re-run the PATH prelude, HERE — immediately after the verified_install block and
   # BEFORE the first probe that depends on it. ~/.cargo/bin may have come into existence
