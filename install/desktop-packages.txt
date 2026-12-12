@@ -14,3 +14,6 @@ rofi                   # app launcher on alt-/ (Raycast's role)
 x11-xserver-utils      # xsetroot, for the solid Tokyo Night root window
 xrdp                   # RDP server — how this box is reached
 xorgxrdp               # xrdp's Xorg backend, so the session is a real X server
+ghostty                # PROBE — removed before merge
+mesa-utils
+spice-vdagent
