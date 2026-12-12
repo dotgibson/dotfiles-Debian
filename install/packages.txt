@@ -115,9 +115,11 @@ unzip                  # verified_install unpacks procs from a .zip
 htop
 
 # ── housekeeping ──────────────────────────────────────────────
-unattended-upgrades    # security-pocket auto-updates; these boxes are unattended by
-                       # definition. bootstrap.sh writes 20auto-upgrades unless you
-                       # pass --no-unattended.
+unattended-upgrades    # skip:kali — security-pocket auto-updates; these boxes are
+                       # unattended by definition. bootstrap.sh writes 20auto-upgrades
+                       # unless you pass --no-unattended. Not on Kali: engagement boxes
+                       # are updated by hand (os/debian.kali.capabilities), and the
+                       # package's own debconf default could switch it on regardless.
 #
 # software-properties-common is deliberately NOT here, even though the Ubuntu path
 # needs it for `add-apt-repository -y universe`. It does not exist in Debian trixie,
