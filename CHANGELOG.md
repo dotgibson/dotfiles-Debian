@@ -191,6 +191,17 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali desktop on a full-screen SPICE console** (found on the first real login).
+  `--desktop` now installs `xserver-xorg-input-all`, without which a minimal Kali's
+  login screen ignores the keyboard, and enables `spice-vdagentd`. i3 starts the
+  per-session SPICE agent through `desktop/i3/spice-agent`, since it does not read
+  `/etc/xdg/autostart`, so clipboard sharing and resize-to-window work.
+  `desktop/i3/screen-watch` reruns the new `desktop/i3/display-setup` on every screen
+  resize, so the bar and gaps follow a full-screen toggle or an RDP reconnect. A DPI
+  knob (`DOTFILES_DESKTOP_DPI`, or `~/.config/dotfiles/desktop-dpi`) scales the bar,
+  gaps, borders and `Xft.dpi` for a Windows host at 125% or 150%. `desktop/README.md`
+  adds the Proxmox firewall rule for the SPICE proxy and the client hosts entry.
+
 - **Kali no longer gets `unattended-upgrades` configured.** `os/debian.kali.capabilities`
   declares that Kali must not upgrade unattended (engagement boxes are updated by hand
   between ops), but `bootstrap.sh` still installed `unattended-upgrades` and wrote

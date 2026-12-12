@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# desktop/i3/display-setup — fit the desktop to the screen it has right now.
+#
+# i3 runs this at start and on every reload (exec_always), and i3/screen-watch runs it
+# again whenever the screen changes size: a SPICE window going full screen, the agent
+# resizing the guest to match, an RDP reconnect at a new resolution. polybar sizes its
+# bars once, at launch, from the screen it saw then, so without a relaunch a resize
+# leaves the islands at the old width.
+#
+# It also applies the DPI knob, for a Windows host at 125% / 150% scaling, where the
+# guest at 96 DPI looks tiny once the window is full screen:
+#   DOTFILES_DESKTOP_DPI=144              (env), or
+#   echo 144 > ~/.config/dotfiles/desktop-dpi   (file; read by a display-manager login too)
+# 96 = 100%, 120 = 125%, 144 = 150%, 192 = 200%. Then alt-shift-r, or log in again for
+# windows already open (a terminal reads the DPI when it starts).
+set -u
+
+dpi="${DOTFILES_DESKTOP_DPI:-}"
+dpi_file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/desktop-dpi"
+if [[ -z "$dpi" && -r "$dpi_file" ]]; then
+  read -r dpi <"$dpi_file" || true
+fi
+[[ "$dpi" =~ ^[0-9]+$ ]] && ((dpi >= 72 && dpi <= 384)) || dpi=96
+
+# scale N — N px at 96 DPI, at this DPI, rounded
+scale() { echo $((($1 * dpi + 48) / 96)); }
+
+# Xft.dpi is what Alacritty, rofi and GTK read for their own scaling.
+command -v xrdb >/dev/null 2>&1 && echo "Xft.dpi: $dpi" | xrdb -merge 2>/dev/null
+
+# The bar: the same knobs as polybar/config.ini, scaled. config.ini reads them back with
+# ${env:…} and keeps its own 96-DPI value as the fallback.
+gap=$(scale 8)
+height=$(scale 28)
+center=$(scale 230)
+export POLYBAR_GAP="$gap"
+export POLYBAR_HEIGHT="$height"
+export POLYBAR_RADIUS="$(scale 9)"
+export POLYBAR_RIM="$(scale 2)"
+export POLYBAR_CENTER_WIDTH="$center"
+export POLYBAR_CENTER_OFFSET="50%:-$((center / 2))"
+export POLYBAR_RIGHT_OFFSET="70%:-$gap"
+px=$(scale 15)
+export POLYBAR_FONT0="CaskaydiaCove Nerd Font:style=SemiBold:pixelsize=$px;$(scale 3)"
+export POLYBAR_FONT1="CaskaydiaCove Nerd Font:style=Bold:pixelsize=$px;$(scale 3)"
+
+# i3's gaps are pixels too: the top gap clears the bar (gap + height + gap + rim room).
+if command -v i3-msg >/dev/null 2>&1; then
+  i3-msg -q "gaps top all set $((gap * 2 + height + $(scale 4)))" 2>/dev/null
+  i3-msg -q "gaps inner all set $gap" 2>/dev/null
+  i3-msg -q "[class=\".*\"] border pixel $(scale 5)" 2>/dev/null
+fi
+
+# The root window: a solid fill, so it is right at any size, but a resize can leave the
+# new area unpainted until something sets it again.
+command -v xsetroot >/dev/null 2>&1 && xsetroot -solid "#1a1b26"
+
+exec "$HOME/.config/polybar/launch.sh"

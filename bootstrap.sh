@@ -463,6 +463,15 @@ provision_desktop() {
   mapfile -t desk < <(blib_read_pkgs <(pkg_filter_lines "$DOTFILES/install/desktop-packages.txt" "$OS_ID"))
   blib_say "desktop layer (install/desktop-packages.txt)"
   apt_install "${desk[@]}"
+  # The SPICE agent's system half. i3/spice-agent starts the per-session half, which
+  # refuses to run without this daemon; it is socket-activated, so enabling the socket
+  # is enough, and it stays idle on a VM with no SPICE channel.
+  if [[ -d /run/systemd/system ]] &&
+    { command -v spice-vdagentd >/dev/null 2>&1 || [[ -x /usr/sbin/spice-vdagentd ]]; }; then
+    priv systemctl enable --now spice-vdagentd.socket >/dev/null 2>&1 ||
+      priv systemctl enable --now spice-vdagentd >/dev/null 2>&1 ||
+      note_fail "spice-vdagentd: could not enable — no clipboard or auto-resize on the SPICE console"
+  fi
   if command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp ]]; then
     # Debian's xrdp reads the snakeoil TLS key, which only ssl-cert can; without this
     # the RDP client connects and then drops at the TLS handshake.

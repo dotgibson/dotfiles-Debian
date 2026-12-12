@@ -96,8 +96,10 @@ bindsym $mod+Shift+r restart
 # ── session ───────────────────────────────────────────────────────────────────
 # lock-on-request: the bar's lock item calls `loginctl lock-session`, which xss-lock answers
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1a1b26
-# SPICE: clipboard sharing + resize-to-window
-exec --no-startup-id spice-vdagent
-exec --no-startup-id xsetroot -solid "#1a1b26"
+# SPICE: clipboard sharing + resize-to-window (i3 skips /etc/xdg/autostart, so start it here)
+exec --no-startup-id ~/.config/i3/spice-agent
 exec_always --no-startup-id ~/.config/picom/start.sh
-exec_always --no-startup-id ~/.config/polybar/launch.sh
+# DPI, gaps, root fill and the bar, sized to the current screen; screen-watch reruns it
+# whenever the screen changes size (SPICE full screen, RDP reconnect)
+exec_always --no-startup-id ~/.config/i3/display-setup
+exec --no-startup-id ~/.config/i3/screen-watch
