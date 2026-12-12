@@ -12,6 +12,17 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ## [Unreleased]
 
+### Fixed
+
+- **Kali no longer gets `unattended-upgrades` configured.** `os/debian.kali.capabilities`
+  declares that Kali must not upgrade unattended (engagement boxes are updated by hand
+  between ops), but `bootstrap.sh` still installed `unattended-upgrades` and wrote
+  `/etc/apt/apt.conf.d/20auto-upgrades` on every Kali run that did not pass
+  `--no-unattended`. The step now skips itself on `ID=kali`, keyed on the same `$OS_ID`
+  as the package tier, and `--dry-run` says so. Ubuntu and Debian are unchanged. A Kali
+  box bootstrapped before this keeps the file it already has; delete
+  `/etc/apt/apt.conf.d/20auto-upgrades` to undo it.
+
 ### Added
 
 - **`jc` joins the apt base stack** (dotgibson/dotfiles-core#1208) — kellyjonbrazil's

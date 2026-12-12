@@ -72,7 +72,7 @@ bootstrap.sh — provision a Debian-family box (Ubuntu 24.04 LTS) and wire up do
 Idempotent: safe to re-run.
 
   ./bootstrap.sh --no-upgrade     apt update, but skip the full-upgrade
-  ./bootstrap.sh --no-unattended  don't configure unattended-upgrades
+  ./bootstrap.sh --no-unattended  don't configure unattended-upgrades (never configured on Kali)
   ./bootstrap.sh --force-os       run on a Debian-LIKE distro (Mint, Pop!_OS, Raspbian)
 
 Env:
@@ -490,7 +490,11 @@ bootstrap_check() {
     have_current_tool "$_t" || blib_say "would install (out of band): $_t"
   done
   unset _t
-  ((DO_UNATTENDED)) && blib_say "would configure unattended-upgrades (security pocket)"
+  if [[ "$OS_ID" == kali ]]; then
+    blib_say "would skip unattended-upgrades (Kali: updated by hand)"
+  elif ((DO_UNATTENDED)); then
+    blib_say "would configure unattended-upgrades (security pocket)"
+  fi
   # The distro tier and the WSL step are both conditional, so a preview that omitted
   # them would under-report on exactly the boxes where they matter.
   blib_say "distro tier in effect: ID=${OS_ID:-unknown}"
@@ -794,7 +798,16 @@ bootstrap_provision() {
   # notice a security advisory. Restrict it to the SECURITY pocket: a full auto-upgrade
   # on an unattended machine is how you find out a package changed behaviour at 3am.
   # Core's `up` still owns the deliberate, full upgrade.
-  if ((DO_UNATTENDED)); then
+  #
+  # NOT on Kali. os/debian.kali.capabilities exists for exactly one key: Kali must not
+  # upgrade unattended, because engagement boxes are updated by hand between ops and a
+  # background upgrade breaks reproducibility mid-engagement. That declaration only
+  # stood down the maint job, while this step still wrote 20auto-upgrades on every Kali
+  # run without --no-unattended — the two disagreed. kali-rolling also has no separate
+  # security pocket to restrict to. Keyed on the same $OS_ID as the tier, so they agree.
+  if [[ "$OS_ID" == kali ]]; then
+    blib_say "skipping unattended-upgrades on Kali (engagement boxes are updated by hand)"
+  elif ((DO_UNATTENDED)); then
     blib_say "unattended-upgrades (security pocket only)"
     apt_install unattended-upgrades
     if [[ -d /etc/apt/apt.conf.d ]]; then

@@ -159,7 +159,7 @@ changes nothing:
 | `--dry-run` | Print the full plan (packages *and* symlinks); mutate nothing |
 | `--links-only` | Re-link only — no `apt`, no downloads |
 | `--no-upgrade` | `apt update` but skip the `full-upgrade` |
-| `--no-unattended` | Don't configure `unattended-upgrades` |
+| `--no-unattended` | Don't configure `unattended-upgrades` (Kali never gets it: engagement boxes are updated by hand) |
 | `--only` / `--skip` | Restrict wiring to module groups: `zsh nvim tmux git prompt tools` |
 | `--strict` | Exit non-zero if any best-effort step failed |
 | `--force-os` | Allow a Debian-*like* distro (Mint, Pop!_OS, Raspbian) |
