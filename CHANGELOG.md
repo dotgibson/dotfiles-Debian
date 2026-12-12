@@ -14,6 +14,21 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Added
 
+- **A desktop Kali box gets the rest of the Mac's CLI stack.** A new `# only:kali`
+  Mac-parity block in `install/packages.txt` adds the Brewfile tools this repo never
+  installed: `gping`, `viddy`, `yazi`, `ouch`, `ast-grep` (Core already aliases or probes
+  all five), `gh`, `git-lfs`, `git-absorb`, `onefetch`, `lnav`, `visidata`, `croc`,
+  `asciinema`, `fastfetch`, `hyperfine`, `navi`, and the lint gate (`shellcheck`, `shfmt`,
+  `pre-commit`, `gitleaks`, `lua-check`). Kali-only because noble/trixie are headless
+  boxes. The kali packages lane now resolves 65 names.
+
+- **CaskaydiaCove Nerd Font on Kali desktops.** No Debian or Kali package ships the
+  patched family, so every starship/eza/lazygit/nvim glyph rendered as a box.
+  `install_nerd_font` fetches the pinned `CascadiaCode.tar.xz` from nerd-fonts
+  (`NERDFONT_VERSION`/`NERDFONT_SHA256`, refreshed by `scripts/update-tool-checksums.sh`)
+  into `~/.local/share/fonts` and runs `fc-cache`. Kali only, and skipped under WSL,
+  where the Windows terminal renders the glyphs.
+
 - **`jc` joins the apt base stack** (dotgibson/dotfiles-core#1208) — kellyjonbrazil's
   command-output-to-JSON converter, next to `gron` in `install/packages.txt`. Untiered,
   because every target resolves it: noble 1.25.1 (universe), 26.04 1.25.5 (universe),
