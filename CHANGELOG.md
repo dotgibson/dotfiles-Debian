@@ -19,7 +19,10 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   between ops), but `bootstrap.sh` still installed `unattended-upgrades` and wrote
   `/etc/apt/apt.conf.d/20auto-upgrades` on every Kali run that did not pass
   `--no-unattended`. The step now skips itself on `ID=kali`, keyed on the same `$OS_ID`
-  as the package tier, and `--dry-run` says so. Ubuntu and Debian are unchanged. A Kali
+  as the package tier, and `--dry-run` says so. The `unattended-upgrades` package itself
+  is now `# skip:kali` in `install/packages.txt` too, so its debconf default cannot turn
+  it on behind the bootstrap's back (Kali resolves 44 names, down from 45). Ubuntu and
+  Debian are unchanged. A Kali
   box bootstrapped before this keeps the file it already has; delete
   `/etc/apt/apt.conf.d/20auto-upgrades` to undo it.
 
