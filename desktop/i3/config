@@ -98,6 +98,9 @@ bindsym $mod+Shift+r restart
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1a1b26
 # SPICE: clipboard sharing + resize-to-window (i3 skips /etc/xdg/autostart, so start it here)
 exec --no-startup-id ~/.config/i3/spice-agent
+# Kali's own top panel, shown when the pointer touches the top edge (the macOS menu bar
+# over sketchybar)
+exec --no-startup-id ~/.config/i3/kali-panel
 exec_always --no-startup-id ~/.config/picom/start.sh
 # DPI, gaps, root fill and the bar, sized to the current screen; screen-watch reruns it
 # whenever the screen changes size (SPICE full screen, RDP reconnect)

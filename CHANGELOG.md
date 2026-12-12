@@ -191,6 +191,24 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali VM's display no longer comes back at 1280x800 after a reboot.** A
+  Proxmox VirGL display boots at that size, and nothing resizes it until a SPICE agent
+  runs, which never happens at the login screen. The new `desktop/i3/display-mode`
+  switches the virtual output to its preferred mode (the client monitor's size) when no
+  agent is running. i3 runs it at session start and on every resize, and `--desktop`
+  installs it as lightdm's `display-setup-script` for the login screen. Pin a size with
+  `DOTFILES_DESKTOP_RES` or `~/.config/dotfiles/desktop-resolution`. It always exits 0,
+  because lightdm treats a failing setup script as a dead seat.
+- **The bar islands fit their content on a large screen.** At 2560x1440 the clock
+  island cut off "PM" (230px is now 270px), and the 40% / 30% side islands left most of
+  their length empty. `desktop/i3/display-setup` now sizes them at 600px and 640px,
+  scaled for DPI, and falls back to the old shares on a narrow screen.
+- **Kali's own top panel appears when the pointer touches the top edge**, the way the
+  macOS menu bar slides in over sketchybar. i3 docks `xfce4-panel` and keeps its space,
+  so the panel's own autohide cannot work. `desktop/i3/kali-panel` hides and shows it
+  instead, keeps it open while one of its menus is open, and lends i3's top gap so the
+  windows do not move. The bar's Kali logo reloads the bar, as the Apple logo does.
+
 - **The Kali desktop on a full-screen SPICE console** (found on the first real login).
   `--desktop` now installs `xserver-xorg-input-all`, without which a minimal Kali's
   login screen ignores the keyboard, and enables `spice-vdagentd`. i3 starts the

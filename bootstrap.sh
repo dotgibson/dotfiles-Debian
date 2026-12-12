@@ -472,6 +472,17 @@ provision_desktop() {
       priv systemctl enable --now spice-vdagentd >/dev/null 2>&1 ||
       note_fail "spice-vdagentd: could not enable — no clipboard or auto-resize on the SPICE console"
   fi
+  # The login screen: a VM display boots at 1280x800 and lightdm's greeter has no SPICE
+  # agent to resize it, so full screen just stretches it. lightdm runs this before the
+  # greeter; it switches the virtual output to its preferred mode (the client monitor's
+  # size). A copy, not a link: lightdm runs as root and must not depend on a home dir.
+  if [[ -d /etc/lightdm ]]; then
+    priv install -D -m 0755 "$DOTFILES/desktop/i3/display-mode" /usr/local/libexec/dotgibson-display-mode &&
+      printf '%s\n' '# written by dotfiles-Debian bootstrap.sh --desktop (desktop/i3/display-mode)' \
+        '[Seat:*]' 'display-setup-script=/usr/local/libexec/dotgibson-display-mode' |
+      priv install -D -m 0644 /dev/stdin /etc/lightdm/lightdm.conf.d/60-dotgibson-display.conf ||
+      note_fail "lightdm: could not install the display-setup script — the login screen stays at 1280x800"
+  fi
   if command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp ]]; then
     # Debian's xrdp reads the snakeoil TLS key, which only ssl-cert can; without this
     # the RDP client connects and then drops at the TLS handshake.

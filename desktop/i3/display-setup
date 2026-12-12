@@ -22,6 +22,10 @@ if [[ -z "$dpi" && -r "$dpi_file" ]]; then
 fi
 [[ "$dpi" =~ ^[0-9]+$ ]] && ((dpi >= 72 && dpi <= 384)) || dpi=96
 
+# The resolution first (a VM display boots at 1280x800): everything below measures the
+# screen it leaves. A change here is itself a resize, so screen-watch runs this again.
+"$(dirname "$(readlink -f "$0")")/display-mode" 2>/dev/null || true
+
 # scale N — N px at 96 DPI, at this DPI, rounded
 scale() { echo $((($1 * dpi + 48) / 96)); }
 
@@ -32,21 +36,37 @@ command -v xrdb >/dev/null 2>&1 && echo "Xft.dpi: $dpi" | xrdb -merge 2>/dev/nul
 # ${env:…} and keeps its own 96-DPI value as the fallback.
 gap=$(scale 8)
 height=$(scale 28)
-center=$(scale 230)
+center=$(scale 270)
 export POLYBAR_GAP="$gap"
 export POLYBAR_HEIGHT="$height"
 export POLYBAR_RADIUS="$(scale 9)"
 export POLYBAR_RIM="$(scale 2)"
 export POLYBAR_CENTER_WIDTH="$center"
 export POLYBAR_CENTER_OFFSET="50%:-$((center / 2))"
-export POLYBAR_RIGHT_OFFSET="70%:-$gap"
+# Side islands: polybar bars do not shrink to their content, so size them to roughly
+# what they hold (measured on a 2560-wide screen) instead of a share of the screen, and
+# fall back to the old 40% / 30% shares on a screen too narrow for that.
+sw="$(xdpyinfo 2>/dev/null | awk '/dimensions:/ {split($2, d, "x"); print d[1]; exit}')"
+if [[ "$sw" =~ ^[0-9]+$ ]] && ((sw > 0)); then
+  left=$(scale 600) right=$(scale 640)
+  ((left > sw * 40 / 100)) && left=$((sw * 40 / 100))
+  ((right > sw * 30 / 100)) && right=$((sw * 30 / 100))
+  export POLYBAR_LEFT_WIDTH="$left"
+  export POLYBAR_RIGHT_WIDTH="$right"
+  export POLYBAR_RIGHT_OFFSET="100%:-$((right + gap))"
+else
+  export POLYBAR_RIGHT_OFFSET="70%:-$gap"
+fi
 px=$(scale 15)
 export POLYBAR_FONT0="CaskaydiaCove Nerd Font:style=SemiBold:pixelsize=$px;$(scale 3)"
 export POLYBAR_FONT1="CaskaydiaCove Nerd Font:style=Bold:pixelsize=$px;$(scale 3)"
 
 # i3's gaps are pixels too: the top gap clears the bar (gap + height + gap + rim room).
 if command -v i3-msg >/dev/null 2>&1; then
-  i3-msg -q "gaps top all set $((gap * 2 + height + $(scale 4)))" 2>/dev/null
+  top=$((gap * 2 + height + $(scale 4)))
+  i3-msg -q "gaps top all set $top" 2>/dev/null
+  # i3 reports no global gaps over IPC; i3/kali-panel reads the value from here
+  echo "$top" >"${XDG_RUNTIME_DIR:-/tmp}/dotfiles-desktop-topgap${DISPLAY//[^0-9]/}" 2>/dev/null
   i3-msg -q "gaps inner all set $gap" 2>/dev/null
   i3-msg -q "[class=\".*\"] border pixel $(scale 5)" 2>/dev/null
 fi
