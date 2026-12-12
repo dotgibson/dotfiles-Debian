@@ -1,0 +1,20 @@
+# install/desktop-packages.txt — the opt-in Linux desktop layer (`./bootstrap.sh --desktop`).
+#
+# Kali on a Proxmox VM, reached over SPICE (VirGL, real GL) or RDP (no GL). The look matches the Mac (AeroSpace +
+# JankyBorders + sketchybar + Ghostty) and Windows (GlazeWM + Zebar + Windows Terminal)
+# hosts: tiled windows with a coloured border ring, the three-island bar up top, a
+# translucent terminal. Configs live in desktop/. Same grammar as packages.txt.
+i3-wm                  # tiling WM + its own border ring (AeroSpace / GlazeWM / JankyBorders)
+i3lock                 # the bar's lock item
+xss-lock               # turns `loginctl lock-session` into i3lock
+polybar                # the three-island bar (sketchybar / Zebar)
+picom                  # compositor: translucency + rounded corners (xrender, no GPU needed)
+alacritty              # terminal (Ghostty's role; see desktop/README.md)
+rofi                   # app launcher on alt-/ (Raycast's role)
+x11-xserver-utils      # xsetroot, for the solid Tokyo Night root window
+xrdp                   # RDP server — how this box is reached
+xorgxrdp               # xrdp's Xorg backend, so the session is a real X server
+mesa-utils             # glxinfo — i3/gl-mode reads the renderer to pick GL vs soft mode
+spice-vdagent          # SPICE console: shared clipboard + resize-to-window
+# NOT here: ghostty — absent from kali-rolling (the kali lane proved it, 2026-12). i3/term
+# uses it whenever it is on PATH in a GL session, so a hand-installed Ghostty just works.

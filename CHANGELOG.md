@@ -14,6 +14,18 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Added
 
+- **An opt-in Linux desktop layer for Kali** (`./bootstrap.sh --desktop`, `desktop/`).
+  It gives a Kali VM reached over RDP the same look as the Mac and Windows hosts: i3
+  with a 5px Tokyo Night border ring and AeroSpace's Alt-key bindings, polybar drawn as
+  the three-island bar from Core's `desktop/PARITY.shared.md`, picom (xrender) for
+  translucency and rounded corners, and Alacritty carrying the Ghostty look. A session
+  with real OpenGL (the SPICE console on Proxmox's VirGL display) is detected by
+  `desktop/i3/gl-mode` and gets picom's glx backend with blur, plus Ghostty if it is
+  installed. xrdp sessions keep the xrender mode. The Proxmox-side steps are in
+  `desktop/README.md`. It installs
+  `install/desktop-packages.txt`, enables xrdp, and links `~/.xsession` so an RDP login
+  starts i3. It does nothing without the flag and is skipped under WSL.
+
 - **`jc` joins the apt base stack** (dotgibson/dotfiles-core#1208) — kellyjonbrazil's
   command-output-to-JSON converter, next to `gron` in `install/packages.txt`. Untiered,
   because every target resolves it: noble 1.25.1 (universe), 26.04 1.25.5 (universe),
