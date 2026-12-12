@@ -6,7 +6,8 @@
 # by i3 itself. Rounded corners and transparency come from picom, the bar from polybar.
 # Colours are Tokyo Night Storm tokens from dotfiles-core theme/palette.toml.
 #
-# Built for a Proxmox VM reached over RDP (xrdp): no GPU, so nothing here assumes GL.
+# Built for a Proxmox VM reached two ways: SPICE with VirGL (real GL: blur, Ghostty) or
+# xrdp (no GL: xrender, Alacritty). i3/gl-mode tells them apart at session start.
 
 set $mod Mod1
 font pango:CaskaydiaCove Nerd Font 11
@@ -71,12 +72,12 @@ bindsym $mod+s workspace next
 bindsym $mod+d workspace back_and_forth
 
 # ── launch ────────────────────────────────────────────────────────────────────
-# alt-enter: a terminal (aerospace opens Ghostty; Alacritty here, see desktop/README.md)
-bindsym $mod+Return exec alacritty
+# alt-enter: a terminal — Ghostty when the session has GL, Alacritty when not (i3/term)
+bindsym $mod+Return exec ~/.config/i3/term
 # alt-space: the drop-down terminal — the twin of Ghostty's toggle_quick_terminal
-bindsym $mod+space [class="^dropdown$"] scratchpad show
-for_window [class="^dropdown$"] floating enable, resize set 100 ppt 45 ppt, move position 0 px 44 px, move scratchpad
-exec --no-startup-id alacritty --class dropdown
+bindsym $mod+space [class="^(dropdown|com\.dotgibson\.dropdown)$"] scratchpad show
+for_window [class="^(dropdown|com\.dotgibson\.dropdown)$"] floating enable, resize set 100 ppt 45 ppt, move position 0 px 44 px, move scratchpad
+exec --no-startup-id ~/.config/i3/term --dropdown
 # alt-/: app launcher (Raycast's place on the Mac)
 bindsym $mod+slash exec --no-startup-id rofi -show drun
 
@@ -95,6 +96,8 @@ bindsym $mod+Shift+r restart
 # ── session ───────────────────────────────────────────────────────────────────
 # lock-on-request: the bar's lock item calls `loginctl lock-session`, which xss-lock answers
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1a1b26
+# SPICE: clipboard sharing + resize-to-window
+exec --no-startup-id spice-vdagent
 exec --no-startup-id xsetroot -solid "#1a1b26"
 exec_always --no-startup-id ~/.config/picom/start.sh
 exec_always --no-startup-id ~/.config/polybar/launch.sh

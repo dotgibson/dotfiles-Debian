@@ -915,11 +915,12 @@ bootstrap_wire_pre_loader() {
   # Linked only when asked: ~/.xsession decides what an RDP login starts, and taking
   # it over on a box that never asked would swap someone's Xfce for i3 unannounced.
   if ((DO_DESKTOP)) && ! blib_is_wsl; then
-    blib_say "desktop layer: i3, polybar, picom, alacritty, ~/.xsession"
-    blib_link "$DOTFILES/desktop/i3/config" "$CONFIG/i3/config"
+    blib_say "desktop layer: i3, polybar, picom, alacritty, ghostty, ~/.xsession"
+    blib_link "$DOTFILES/desktop/i3" "$CONFIG/i3"
     blib_link "$DOTFILES/desktop/polybar" "$CONFIG/polybar"
     blib_link "$DOTFILES/desktop/picom" "$CONFIG/picom"
     blib_link "$DOTFILES/desktop/alacritty" "$CONFIG/alacritty"
+    blib_link "$DOTFILES/desktop/ghostty" "$CONFIG/ghostty"
     blib_link "$DOTFILES/desktop/xsession" "$HOME/.xsession"
   fi
 }

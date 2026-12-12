@@ -5,4 +5,7 @@
 command -v picom >/dev/null 2>&1 || exit 0
 pkill -x picom 2>/dev/null
 while pgrep -x picom >/dev/null 2>&1; do sleep 0.1; done
-exec picom --config "$HOME/.config/picom/picom.conf" >/dev/null 2>&1
+# GL session (SPICE + VirGL) → glx backend with blur; otherwise xrender (see picom.conf)
+conf="$HOME/.config/picom/picom.conf"
+[[ "$("$HOME/.config/i3/gl-mode")" == gl ]] && conf="$HOME/.config/picom/picom-gl.conf"
+exec picom --config "$conf" >/dev/null 2>&1

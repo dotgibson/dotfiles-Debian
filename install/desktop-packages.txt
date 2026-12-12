@@ -1,6 +1,6 @@
 # install/desktop-packages.txt — the opt-in Linux desktop layer (`./bootstrap.sh --desktop`).
 #
-# Kali on a Proxmox VM, reached over RDP. The look matches the Mac (AeroSpace +
+# Kali on a Proxmox VM, reached over SPICE (VirGL, real GL) or RDP (no GL). The look matches the Mac (AeroSpace +
 # JankyBorders + sketchybar + Ghostty) and Windows (GlazeWM + Zebar + Windows Terminal)
 # hosts: tiled windows with a coloured border ring, the three-island bar up top, a
 # translucent terminal. Configs live in desktop/. Same grammar as packages.txt.
@@ -14,6 +14,7 @@ rofi                   # app launcher on alt-/ (Raycast's role)
 x11-xserver-utils      # xsetroot, for the solid Tokyo Night root window
 xrdp                   # RDP server — how this box is reached
 xorgxrdp               # xrdp's Xorg backend, so the session is a real X server
-ghostty                # PROBE — removed before merge
-mesa-utils
-spice-vdagent
+mesa-utils             # glxinfo — i3/gl-mode reads the renderer to pick GL vs soft mode
+spice-vdagent          # SPICE console: shared clipboard + resize-to-window
+# NOT here: ghostty — absent from kali-rolling (the kali lane proved it, 2026-12). i3/term
+# uses it whenever it is on PATH in a GL session, so a hand-installed Ghostty just works.

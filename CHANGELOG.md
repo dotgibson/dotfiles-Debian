@@ -18,7 +18,11 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   It gives a Kali VM reached over RDP the same look as the Mac and Windows hosts: i3
   with a 5px Tokyo Night border ring and AeroSpace's Alt-key bindings, polybar drawn as
   the three-island bar from Core's `desktop/PARITY.shared.md`, picom (xrender) for
-  translucency and rounded corners, and Alacritty carrying the Ghostty look. It installs
+  translucency and rounded corners, and Alacritty carrying the Ghostty look. A session
+  with real OpenGL (the SPICE console on Proxmox's VirGL display) is detected by
+  `desktop/i3/gl-mode` and gets picom's glx backend with blur, plus Ghostty if it is
+  installed. xrdp sessions keep the xrender mode. The Proxmox-side steps are in
+  `desktop/README.md`. It installs
   `install/desktop-packages.txt`, enables xrdp, and links `~/.xsession` so an RDP login
   starts i3. It does nothing without the flag and is skipped under WSL.
 
