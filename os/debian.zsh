@@ -139,22 +139,22 @@ if _core_is_wsl; then
 fi
 
 # ── auto-start/attach tmux for interactive terminals ─────────────────────────
-# Land straight in a persistent `main` session for LOCAL interactive logins (a WSL
-# terminal, a physical console) so it survives across shells. But NOT when you arrive
-# over ssh ($SSH_CONNECTION set): coming in over ssh you're normally already inside a
-# multiplexer on the client, so auto-attaching here just nests a mux you'd close
-# anyway. The trade is that a dropped ssh link no longer drops you back into a live
-# remote session — accepted, for not nesting. Run `tmux` by hand if you do want a
-# server-side session over ssh. Fleet-wide policy, mirrored in dotfiles-Windows'
-# powershell/os/30-windows.ps1 psmux auto-launch.
-# Also skip inside an existing tmux, VS Code's integrated terminal, non-TTYs, and when
-# DEBIAN_NO_TMUX is set (scp/rsync and `ssh host <cmd>` are already covered by -t 1).
-# DOTFILES_NO_AUTOTMUX is the fleet-wide spelling of the same opt-out (MacBook, openSUSE and
-# Gentoo read it; Core's README hero render exports it before sourcing this layer from inside
-# vhs, dotgibson/dotfiles-core#877) — honoured alongside, so neither name breaks.
+# Land straight in a persistent `main` session for every interactive login — a WSL
+# terminal, a physical console, AND an ssh login. Over ssh is where it matters most: a
+# dropped link leaves `main` running, and the next login drops you back into it.
+#
+# This used to skip ssh ($SSH_CONNECTION set) to avoid nesting inside the client's own
+# tmux. Core now handles the nesting instead (tmux/scripts/tmux-nest.sh, Core v7.20+):
+# `ssh` from a tmux pane puts the OUTER tmux in passthrough — one bar, every key including
+# the prefix goes to this box's tmux — and the bar here shows "󰒋 <host> · L2".
+# Skips inside an existing tmux, VS Code's integrated terminal, and non-TTYs (scp/rsync
+# and `ssh host <cmd>` are covered by -t 1). Opt out with DEBIAN_NO_TMUX or the
+# fleet-wide DOTFILES_NO_AUTOTMUX (MacBook, openSUSE and Gentoo read it; Core's README
+# hero render exports it before sourcing this layer from inside vhs,
+# dotgibson/dotfiles-core#877) — both honoured, so neither name breaks. Set either in
+# ~/.zshenv; on the ssh side, DOTFILES_NO_AUTOTMUX only arrives if sshd AcceptEnv's it.
 if command -v tmux >/dev/null 2>&1 \
    && [[ -z "$TMUX" && -z "${DEBIAN_NO_TMUX:-}" && -z "${DOTFILES_NO_AUTOTMUX:-}" \
-         && -z "${SSH_CONNECTION:-}" \
          && -t 1 && "$TERM_PROGRAM" != "vscode" ]]; then
   tmux attach -t main 2>/dev/null || tmux new-session -s main
 fi
