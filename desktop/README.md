@@ -119,17 +119,16 @@ by hand and restart the display manager.
 | compositor | `picom/` → `~/.config/picom` | (built into macOS / DWM) |
 | terminal | `alacritty/`, `ghostty/` → `~/.config/…`; `i3/term` picks | Ghostty / Windows Terminal |
 | session | `xsession` → `~/.xsession` | — |
+| Kali panel on hover | `i3/kali-panel` | the macOS menu bar |
 | screen fit (resolution, DPI, resize, SPICE agent) | `i3/display-mode`, `i3/display-setup`, `i3/screen-watch`, `i3/spice-agent` | (automatic on macOS / Windows) |
 
-## Getting around without the keys
+## Kali's panel on hover
 
-The left island starts with three buttons: the **Kali logo** opens the app menu
-(right-click it to reload the bar), **>_** opens a terminal, and the **globe** opens
-the browser. The **Menu** key or a tap of **Super** also opens the app menu.
-
-A right-click on the empty desktop does nothing: i3 keeps those clicks for itself, and
-Xfce's desktop (xfdesktop) cannot run underneath it, because i3 floats xfdesktop's
-full-screen window over every other window.
+Move the pointer to the very top edge and Kali's own panel slides in over the bar,
+with the Kali menu, launchers, workspaces, tray and clock, the way the macOS menu bar
+appears over sketchybar. It hides again when the pointer leaves, unless one of its menus
+is open. `i3/kali-panel` does this, because i3 docks the panel and its own autohide does
+not work there. The bar's Kali logo reloads the bar, as the Apple logo does.
 
 ## Keys (Alt, the same as AeroSpace)
 
@@ -137,7 +136,7 @@ full-screen window over every other window.
 `alt-v` split direction · `alt-f` fullscreen · `alt-shift-space` float · `alt-shift-q`
 close · `alt-1..5` workspace · `alt-shift-1..5` move there · `alt-a/s` prev/next ·
 `alt-d` back-and-forth · `alt-enter` terminal · `alt-space` drop-down terminal (Ghostty's
-quick terminal) · `alt-/` launcher (rofi, Raycast's role) · `alt-b` browser · `alt-shift-r` reload.
+quick terminal) · `alt-/` launcher (rofi, Raycast's role) · `alt-shift-r` reload.
 
 Over RDP the client has to pass Alt through. From the Mac, Option is Alt. From Windows,
 `alt-tab` stays on the host unless the RDP window is full screen.

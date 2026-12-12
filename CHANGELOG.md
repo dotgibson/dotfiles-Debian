@@ -203,11 +203,11 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   island cut off "PM" (230px is now 270px), and the 40% / 30% side islands left most of
   their length empty. `desktop/i3/display-setup` now sizes them at 600px and 640px,
   scaled for DPI, and falls back to the old shares on a narrow screen.
-- **The i3 desktop can be used without knowing a key.** The bar gains terminal and
-  browser buttons beside the Kali logo. The logo opens the app menu (rofi) on a
-  left-click and reloads the bar on a right-click, as the Apple logo does in sketchybar.
-  The Menu key and a tap of Super open the app menu too, and `alt-b` opens the browser
-  (`desktop/i3/browser`).
+- **Kali's own top panel appears when the pointer touches the top edge**, the way the
+  macOS menu bar slides in over sketchybar. i3 docks `xfce4-panel` and keeps its space,
+  so the panel's own autohide cannot work. `desktop/i3/kali-panel` hides and shows it
+  instead, keeps it open while one of its menus is open, and lends i3's top gap so the
+  windows do not move. The bar's Kali logo reloads the bar, as the Apple logo does.
 
 - **The Kali desktop on a full-screen SPICE console** (found on the first real login).
   `--desktop` now installs `xserver-xorg-input-all`, without which a minimal Kali's
