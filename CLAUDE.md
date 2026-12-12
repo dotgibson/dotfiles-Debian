@@ -90,8 +90,8 @@ installs the apt list first and every out-of-band install is guarded by
 `have_current_tool`. That ordering is load-bearing and `make apt-first` enforces it.
 
 A second, separate block of `# only:kali` names is the **Mac-parity tier**: the CLI tools
-the MacBook Brewfile has that a desktop Kali box should too (gping, viddy, yazi, gh,
-lnav, fastfetch, the lint gate, …). Those are Kali-only because noble/trixie are headless,
+the MacBook Brewfile has that a desktop Kali box should too (gping, lnav, visidata,
+fastfetch, the lint gate, …). Those are Kali-only because noble/trixie are headless,
 not because noble lacks them, and they have no out-of-band fallback: a name the kali lane
 cannot resolve comes out of the list. The patched CaskaydiaCove Nerd Font rides with it
 (`install_nerd_font`, pinned as `NERDFONT_*`, Kali off-WSL only).

@@ -183,22 +183,16 @@ xclip                  # only:kali   rule is an ubuntu/debian fact, not a family
 # noble/trixie are headless and nobody asked for these there, and several are
 # rolling-only anyway. Each name is proven by the kali packages lane, not by the
 # Brewfile; a name that lane cannot resolve comes out rather than going out-of-band.
+# First run of that lane took out 8: viddy yazi ouch ast-grep gh croc hyperfine navi are
+# all absent from kali-rolling. Each is a candidate for a pinned asset later, not here.
 gping                  # only:kali   core aliases ping → gping (HAVE_GPING)
-viddy                  # only:kali   core aliases watch → viddy (HAVE_VIDDY)
-yazi                   # only:kali   file manager (Core's `y` wrapper)
-ouch                   # only:kali   Core's extract() prefers it (HAVE_OUCH)
-ast-grep               # only:kali   structural search (HAVE_ASTGREP)
-gh                     # only:kali   GitHub CLI
 git-lfs                # only:kali
 git-absorb             # only:kali
 onefetch               # only:kali   git repo summary
 lnav                   # only:kali   log navigator — engagement + case logs
 visidata               # only:kali   CSV/JSON/sqlite TUI (`vd`)
-croc                   # only:kali   e2e-encrypted file transfer
 asciinema              # only:kali   session recording, beside offensive `logshell`
 fastfetch              # only:kali   host banner (`ff`)
-hyperfine              # only:kali   benchmarking (HAVE_HYPERFINE)
-navi                   # only:kali   fzf cheatsheets
 shellcheck             # only:kali   lint gate, for editing the dotfiles from this box
 shfmt                  # only:kali
 pre-commit             # only:kali
