@@ -22,6 +22,10 @@ if [[ -z "$dpi" && -r "$dpi_file" ]]; then
 fi
 [[ "$dpi" =~ ^[0-9]+$ ]] && ((dpi >= 72 && dpi <= 384)) || dpi=96
 
+# The resolution first (a VM display boots at 1280x800): everything below measures the
+# screen it leaves. A change here is itself a resize, so screen-watch runs this again.
+"$(dirname "$(readlink -f "$0")")/display-mode" 2>/dev/null || true
+
 # scale N — N px at 96 DPI, at this DPI, rounded
 scale() { echo $((($1 * dpi + 48) / 96)); }
 

@@ -191,6 +191,15 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali VM's display no longer comes back at 1280x800 after a reboot.** A
+  Proxmox VirGL display boots at that size, and nothing resizes it until a SPICE agent
+  runs, which never happens at the login screen. The new `desktop/i3/display-mode`
+  switches the virtual output to its preferred mode (the client monitor's size) when no
+  agent is running. i3 runs it at session start and on every resize, and `--desktop`
+  installs it as lightdm's `display-setup-script` for the login screen. Pin a size with
+  `DOTFILES_DESKTOP_RES` or `~/.config/dotfiles/desktop-resolution`. It always exits 0,
+  because lightdm treats a failing setup script as a dead seat.
+
 - **The Kali desktop on a full-screen SPICE console** (found on the first real login).
   `--desktop` now installs `xserver-xorg-input-all`, without which a minimal Kali's
   login screen ignores the keyboard, and enables `spice-vdagentd`. i3 starts the

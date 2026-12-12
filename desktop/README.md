@@ -85,6 +85,17 @@ systemctl status spice-vdagentd    # active
 pgrep -a spice-vdagent             # the session agent
 ```
 
+**Back at 1280x800 after a reboot?** That is the VM's boot size. The agent resizes it
+only once your session is up, and only when the VM has the SPICE agent channel.
+`i3/display-mode` covers the gap: it switches the virtual output to its *preferred*
+mode, which Proxmox sets to the client monitor's size (2560x1440 on a 1440p screen),
+whenever no agent is running. `--desktop` installs a copy as lightdm's
+`display-setup-script`, so the login screen is right too. To pin a size instead:
+
+```bash
+echo 1920x1080 > ~/.config/dotfiles/desktop-resolution   # or DOTFILES_DESKTOP_RES; "auto" = preferred
+```
+
 **Windows at 125% or 150% scaling.** Full screen on a scaled Windows display shows the
 guest at 96 DPI, so everything looks small. Set the guest's DPI to match, then press
 `alt-shift-r` (open terminals pick it up the next time they start):
@@ -108,7 +119,7 @@ by hand and restart the display manager.
 | compositor | `picom/` → `~/.config/picom` | (built into macOS / DWM) |
 | terminal | `alacritty/`, `ghostty/` → `~/.config/…`; `i3/term` picks | Ghostty / Windows Terminal |
 | session | `xsession` → `~/.xsession` | — |
-| screen fit (DPI, resize, SPICE agent) | `i3/display-setup`, `i3/screen-watch`, `i3/spice-agent` | (automatic on macOS / Windows) |
+| screen fit (resolution, DPI, resize, SPICE agent) | `i3/display-mode`, `i3/display-setup`, `i3/screen-watch`, `i3/spice-agent` | (automatic on macOS / Windows) |
 
 ## Keys (Alt, the same as AeroSpace)
 
