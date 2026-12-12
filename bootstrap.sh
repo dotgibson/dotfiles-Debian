@@ -23,6 +23,7 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DO_UPGRADE=1
 DO_UNATTENDED=1
 FORCE_OS=0
+DO_DESKTOP=0
 
 # ── core/ subtree present? (inline: can't source a lib out of core/ before this) ─
 # Validate the SPECIFIC paths we depend on (zsh modules + the two libs sourced
@@ -74,6 +75,8 @@ Idempotent: safe to re-run.
   ./bootstrap.sh --no-upgrade     apt update, but skip the full-upgrade
   ./bootstrap.sh --no-unattended  don't configure unattended-upgrades (never configured on Kali)
   ./bootstrap.sh --force-os       run on a Debian-LIKE distro (Mint, Pop!_OS, Raspbian)
+  ./bootstrap.sh --desktop        also install + link the desktop layer (i3, polybar, picom,
+                                  alacritty, xrdp) — see desktop/README.md
 
 Env:
   BLIB_SU   privilege escalator; auto-resolved (empty as root, else sudo, else doas).
@@ -86,6 +89,7 @@ bootstrap_flag() {
   --no-upgrade) DO_UPGRADE=0 ;;
   --no-unattended) DO_UNATTENDED=0 ;;
   --force-os) FORCE_OS=1 ;;
+  --desktop) DO_DESKTOP=1 ;;
   *) return 1 ;;
   esac
   return 0
@@ -448,6 +452,31 @@ verified_tree_install() {
   blib_ok "$bin → ~/.local/opt/$optdir (linked into ~/.local/bin)"
 }
 
+# provision_desktop — the --desktop packages, then xrdp made usable. Opt-in, because
+# noble/trixie are headless and a WSL Kali has the Windows desktop already.
+provision_desktop() {
+  if blib_is_wsl; then
+    blib_warn "--desktop under WSL: the Windows host is the desktop here — skipping"
+    return 0
+  fi
+  local -a desk=()
+  mapfile -t desk < <(blib_read_pkgs <(pkg_filter_lines "$DOTFILES/install/desktop-packages.txt" "$OS_ID"))
+  blib_say "desktop layer (install/desktop-packages.txt)"
+  apt_install "${desk[@]}"
+  if command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp ]]; then
+    # Debian's xrdp reads the snakeoil TLS key, which only ssl-cert can; without this
+    # the RDP client connects and then drops at the TLS handshake.
+    if getent group ssl-cert >/dev/null 2>&1 && getent passwd xrdp >/dev/null 2>&1; then
+      priv adduser xrdp ssl-cert >/dev/null 2>&1 || true
+    fi
+    if [[ -d /run/systemd/system ]]; then
+      priv systemctl enable --now xrdp >/dev/null 2>&1 &&
+        blib_ok "xrdp enabled — RDP to this box lands in i3 (~/.xsession)" ||
+        note_fail "xrdp: could not enable the service"
+    fi
+  fi
+}
+
 _dotfiles_go_install() { # <import-path@version> <binary-name>
   # go install drops binaries in ~/go/bin, which the shell layer does NOT put on
   # PATH (it prefixes ~/.local/bin and ~/.cargo/bin) — so pin GOBIN to ~/.local/bin
@@ -594,6 +623,11 @@ bootstrap_provision() {
   blib_say "apt base CLI stack (install/packages.txt)"
   apt_install "${base[@]}"
   blib_ok "base packages requested: ${#base[@]}"
+
+  # ── the desktop layer (opt-in) ──────────────────────────────────────────────
+  if ((DO_DESKTOP)); then
+    provision_desktop
+  fi
 
   # ── the frozen-archive half: pinned, verified release assets ────────────────
   # Everything below is absent from noble, or present but too old to satisfy Core.
@@ -875,6 +909,18 @@ bootstrap_wire_pre_loader() {
   if [[ -f "$DOTFILES/os/debian.$OS_ID.capabilities" ]]; then
     blib_say "$OS_ID tier — using os/debian.$OS_ID.capabilities for the capability declaration"
     blib_link "$DOTFILES/os/debian.$OS_ID.capabilities" "$CONFIG/zsh/os.capabilities"
+  fi
+
+  # ── the desktop layer's configs (--desktop only) ─────────────────────────────
+  # Linked only when asked: ~/.xsession decides what an RDP login starts, and taking
+  # it over on a box that never asked would swap someone's Xfce for i3 unannounced.
+  if ((DO_DESKTOP)) && ! blib_is_wsl; then
+    blib_say "desktop layer: i3, polybar, picom, alacritty, ~/.xsession"
+    blib_link "$DOTFILES/desktop/i3/config" "$CONFIG/i3/config"
+    blib_link "$DOTFILES/desktop/polybar" "$CONFIG/polybar"
+    blib_link "$DOTFILES/desktop/picom" "$CONFIG/picom"
+    blib_link "$DOTFILES/desktop/alacritty" "$CONFIG/alacritty"
+    blib_link "$DOTFILES/desktop/xsession" "$HOME/.xsession"
   fi
 }
 

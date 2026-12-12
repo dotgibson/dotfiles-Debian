@@ -33,6 +33,7 @@ on:
   pull_request:
     paths:
       - 'install/packages.txt'
+      - 'install/desktop-packages.txt'
       - 'test/check-packages.sh'
       # The distro tier decides WHICH names this workflow resolves, so a change to it
       # changes the answer as surely as editing the manifest does. Omitting it would
@@ -44,6 +45,7 @@ on:
     branches: [main]
     paths:
       - 'install/packages.txt'
+      - 'install/desktop-packages.txt'
       - 'test/check-packages.sh'
       # The distro tier decides WHICH names this workflow resolves, so a change to it
       # changes the answer as surely as editing the manifest does. Omitting it would
@@ -165,6 +167,10 @@ jobs:
           # core/ subtree is part of this checkout, so nothing else is needed.
           bash test/check-packages.sh install/packages.txt | tee /tmp/pkgreport.txt
           rc=${PIPESTATUS[0]}
+          # The opt-in --desktop list (desktop/README.md) is resolved in the same lane.
+          bash test/check-packages.sh install/desktop-packages.txt | tee -a /tmp/pkgreport.txt
+          drc=${PIPESTATUS[0]}
+          [ "$rc" -eq 0 ] && rc=$drc
 
           # The summary is what a reader sees without opening the job, so it carries the
           # verdict in its HEADING rather than burying it in a code block.
