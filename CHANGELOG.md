@@ -199,6 +199,10 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   installs it as lightdm's `display-setup-script` for the login screen. Pin a size with
   `DOTFILES_DESKTOP_RES` or `~/.config/dotfiles/desktop-resolution`. It always exits 0,
   because lightdm treats a failing setup script as a dead seat.
+- **The bar islands fit their content on a large screen.** At 2560x1440 the clock
+  island cut off "PM" (230px is now 270px), and the 40% / 30% side islands left most of
+  their length empty. `desktop/i3/display-setup` now sizes them at 600px and 640px,
+  scaled for DPI, and falls back to the old shares on a narrow screen.
 
 - **The Kali desktop on a full-screen SPICE console** (found on the first real login).
   `--desktop` now installs `xserver-xorg-input-all`, without which a minimal Kali's
