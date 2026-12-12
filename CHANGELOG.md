@@ -191,6 +191,10 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The bar's front_app item shows the application's name** ("Alacritty", "Firefox"),
+  as sketchybar does, instead of the window title, which changed with every prompt and
+  page. `desktop/polybar/scripts/front-app.sh` follows the focused window's class.
+
 - **The Kali VM's display no longer comes back at 1280x800 after a reboot.** A
   Proxmox VirGL display boots at that size, and nothing resizes it until a SPICE agent
   runs, which never happens at the login screen. The new `desktop/i3/display-mode`
