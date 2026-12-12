@@ -11,7 +11,10 @@ polybar                # the three-island bar (sketchybar / Zebar)
 picom                  # compositor: translucency + rounded corners (xrender, no GPU needed)
 alacritty              # terminal (Ghostty's role; see desktop/README.md)
 rofi                   # app launcher on alt-/ (Raycast's role)
-x11-xserver-utils      # xsetroot, for the solid Tokyo Night root window
+x11-xserver-utils      # xsetroot (solid root window), xrdb (DPI knob), xrandr
+x11-utils              # xev + xdpyinfo — i3/screen-watch reruns the layout on a resize
+xserver-xorg-input-all # X input drivers: a minimal (packer-built) Kali has none, so the
+                       # login screen on the SPICE console ignores the keyboard and mouse
 xrdp                   # RDP server — how this box is reached
 xorgxrdp               # xrdp's Xorg backend, so the session is a real X server
 mesa-utils             # glxinfo — i3/gl-mode reads the renderer to pick GL vs soft mode

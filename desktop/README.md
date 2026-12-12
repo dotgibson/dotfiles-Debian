@@ -48,6 +48,59 @@ glxinfo -B | grep renderer   # should say virgl, NOT llvmpipe
 `DOTFILES_DESKTOP_GL=1` or `=0` in `~/.profile` forces either mode if detection guesses
 wrong. RDP keeps working afterwards. xrdp never gets GL, so it stays in the soft mode.
 
+### Reaching the SPICE console from another machine
+
+The `.vv` file points `remote-viewer` at the Proxmox **SPICE proxy**, `gandalf:3128`,
+by the node's name. Two things have to be true on the client side:
+
+- **The client resolves the node name.** Add `gandalf` to the client's hosts file
+  (`C:\Windows\System32\drivers\etc\hosts` on Windows, `/etc/hosts` elsewhere) or to
+  your DNS. Without it, the viewer fails to connect even though the web UI works by IP.
+- **The firewall passes TCP 3128.** With the Proxmox firewall on, allow it from the
+  client VLAN only, in `/etc/pve/nodes/gandalf/host.fw` (or Node → Firewall in the UI):
+
+  ```ini
+  [RULES]
+  IN ACCEPT -source 192.168.20.0/24 -p tcp -dport 3128 -log nolog # SPICE proxy
+  ```
+
+  Replace `192.168.20.0/24` with your client subnet. Keep it off the open internet; from
+  away, reach it over Tailscale instead.
+
+### Full screen without the mess
+
+In `remote-viewer`, **View → Full screen** (or `F11`), and leave **View → Zoom** at
+100%. The guest then resizes to fill the window rather than being stretched. That
+depends on the SPICE agent, which has two halves: `spice-vdagentd` (a system service
+that `--desktop` enables) and the per-session `spice-vdagent`, which `i3/spice-agent`
+starts. i3 does not read `/etc/xdg/autostart`, which is why this layer starts it.
+`i3/screen-watch` notices the resize and reruns `i3/display-setup`, so the bar and gaps
+are redrawn at the new size.
+
+If the guest does not resize, check both halves are running and the VM has the channel:
+
+```bash
+ls /dev/virtio-ports/              # should list com.redhat.spice.0
+systemctl status spice-vdagentd    # active
+pgrep -a spice-vdagent             # the session agent
+```
+
+**Windows at 125% or 150% scaling.** Full screen on a scaled Windows display shows the
+guest at 96 DPI, so everything looks small. Set the guest's DPI to match, then press
+`alt-shift-r` (open terminals pick it up the next time they start):
+
+```bash
+mkdir -p ~/.config/dotfiles
+echo 144 > ~/.config/dotfiles/desktop-dpi   # 120 = 125%, 144 = 150%, 192 = 200%
+```
+
+`DOTFILES_DESKTOP_DPI` in the environment overrides the file. `i3/display-setup` scales
+the bar, gaps and borders and sets `Xft.dpi`, which Alacritty and rofi read.
+
+**Keyboard dead at the login screen?** A minimal Kali build has no X input drivers.
+`--desktop` installs `xserver-xorg-input-all`; on a box that predates that, install it
+by hand and restart the display manager.
+
 | Piece | File | Mac / Windows twin |
 | --- | --- | --- |
 | tiling WM + border ring | `i3/` → `~/.config/i3` | AeroSpace + JankyBorders / GlazeWM |
@@ -55,6 +108,7 @@ wrong. RDP keeps working afterwards. xrdp never gets GL, so it stays in the soft
 | compositor | `picom/` → `~/.config/picom` | (built into macOS / DWM) |
 | terminal | `alacritty/`, `ghostty/` → `~/.config/…`; `i3/term` picks | Ghostty / Windows Terminal |
 | session | `xsession` → `~/.xsession` | — |
+| screen fit (DPI, resize, SPICE agent) | `i3/display-setup`, `i3/screen-watch`, `i3/spice-agent` | (automatic on macOS / Windows) |
 
 ## Keys (Alt, the same as AeroSpace)
 
