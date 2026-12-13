@@ -197,6 +197,9 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
   ends the way the left island is, and the network readout uses the contract's compact
   units (`↓24K ↑17K`, new `desktop/polybar/scripts/net.sh`) instead of `0 KB/s`.
 
+- **The bar's Kali logo no longer touches the workspace number.** The dragon glyph is
+  wider than its cell, so the logo gets two cells of padding after it.
+
 - **The Kali desktop has a wallpaper again.** `xsetroot -solid` publishes no root
   pixmap, so picom painted the desktop plain black. `desktop/i3/display-setup` now sets
   Kali's default wallpaper with `feh` (new in `install/desktop-packages.txt`), or the
