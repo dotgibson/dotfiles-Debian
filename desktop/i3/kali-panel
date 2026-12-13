@@ -6,7 +6,7 @@
 # and Kali's panel (xfce4-panel: the Kali menu, launchers, workspaces, tray, clock) is the
 # menu bar. Its own autohide cannot work under i3, which docks the panel and keeps its
 # space reserved, so this script does the hiding: the panel is unmapped until the pointer
-# reaches the top row, and unmapped again once the pointer leaves it and no panel menu
+# reaches the strip above the bar, and unmapped again once the pointer leaves it and no panel menu
 # is open. While it shows, i3's top gap shrinks by the panel's height, so the tiled
 # windows stay exactly where they were.
 #
@@ -77,6 +77,11 @@ while sleep 0.15; do
   if ((shown)); then
     ((Y > height + 6)) && ! menu_open && hide
   else
-    ((Y <= 1)) && show
+    # The trigger is the empty strip above the bar islands (about the bar's own gap,
+    # top gap / 6), not just the top row: in a windowed RDP or SPICE client the pointer
+    # stops on the client's title bar before it can reach row 0.
+    reach=$(($(top_gap || echo 48) / 6))
+    ((reach < 2)) && reach=2
+    ((Y < reach)) && show
   fi
 done
