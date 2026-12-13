@@ -191,6 +191,13 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The desktop bar's power menu drops down under the bar, as the Mac's does.** Clicking
+  the power icon used to unfold lock and logout sideways inside the right island, which
+  pushed it off the screen edge and hid restart and shut down. It now opens a small
+  rounded panel under the island with all four (`scripts/power-menu.sh`, `[bar/power-menu]`);
+  a second click closes it. The logo, clock and network readout also lose the extra cell
+  of padding inside their caps, so the islands hug their contents like sketchybar's.
+
 - **Desktop bar and terminal now match the Mac side by side.** The bar font drops from
   15 to 13.5 (the same clock text measured 11% wider than sketchybar's), which also stops
   the right island running past the screen edge; the clock span narrows to 280 to fit;

@@ -53,6 +53,13 @@ if [[ "$sw" =~ ^[0-9]+$ ]] && ((sw > 0)); then
 fi
 export POLYBAR_RIGHT_OFFSET="50%:$((center / 2 + gap))"
 export POLYBAR_RIGHT_WIDTH="50%:-$((center / 2 + gap * 2))"
+# the power dropdown: right-aligned with the island, just under it, as sketchybar's
+# popup hangs (scripts/power-menu.sh)
+menu=$(scale 136)
+export POLYBAR_MENU_WIDTH="$menu"
+export POLYBAR_MENU_HEIGHT="$(scale 36)"
+export POLYBAR_MENU_OFFSET_X="100%:-$((menu + gap))"
+export POLYBAR_MENU_OFFSET_Y="$((gap + height + $(scale 6)))"
 # 13.5 px: measured against sketchybar's 17pt labels, the same clock text ran 11% wider
 # at 15 (polybar renders a pixelsize larger than it says)
 px="$(awk -v d="$dpi" 'BEGIN { printf "%.1f", 13.5 * d / 96 }')"
