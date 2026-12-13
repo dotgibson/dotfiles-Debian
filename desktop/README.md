@@ -163,6 +163,9 @@ load thresholds. Where this host differs, in the contract's own words:
 
 - **deliberate:** Kali logo; battery only when one exists (a VM has none); the power
   menu is lock · logout · restart · shutdown (no sleep on a VM); no caffeinate.
-- **gap:** polybar bars do not shrink to their content, so island widths are fixed
-  knobs (`[knobs]` at the top of `config.ini`). The contract itself does not list this
-  host yet; adding polybar to `PARITY.shared.md` is a dotfiles-core change.
+- **gap:** polybar bars do not shrink to their content, so the center and right island
+  widths are fixed knobs (`[knobs]` at the top of `config.ini`). The left island does
+  fit its content: its bar is transparent, its modules paint the island, and the
+  rounded rim ends are glyphs from `polybar/fonts/dotgibson-caps.otf`. The contract
+  itself does not list this host yet; adding polybar to `PARITY.shared.md` is a
+  dotfiles-core change.

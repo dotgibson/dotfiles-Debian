@@ -60,6 +60,9 @@ fi
 px=$(scale 15)
 export POLYBAR_FONT0="CaskaydiaCove Nerd Font:style=SemiBold:pixelsize=$px;$(scale 3)"
 export POLYBAR_FONT1="CaskaydiaCove Nerd Font:style=Bold:pixelsize=$px;$(scale 3)"
+# the left island's end caps: pixelsize 22 / offset 4 fill a 28 px bar exactly (measured;
+# polybar renders a pixelsize a third larger), so both scale with the bar height
+export POLYBAR_FONT2="dotgibson caps:pixelsize=$((height * 22 / 28));$((height / 7))"
 
 # i3's gaps are pixels too: the top gap clears the bar (gap + height + gap + rim room).
 if command -v i3-msg >/dev/null 2>&1; then
