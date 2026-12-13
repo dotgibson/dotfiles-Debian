@@ -203,6 +203,11 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 - **picom's xrender mode repaints the whole screen** (`use-damage = false`), to stop a
   just-focused window going black over xrdp.
 
+- **Kali's top panel can be revealed from a windowed remote session.** It used to
+  appear only when the pointer touched the screen's very top row, which a windowed
+  RDP or SPICE client's title bar gets in the way of. It now appears anywhere in the
+  empty strip above the bar islands (`desktop/i3/kali-panel`).
+
 - **The bar's front_app item shows the application's name** ("Alacritty", "Firefox"),
   as sketchybar does, instead of the window title, which changed with every prompt and
   page. `desktop/polybar/scripts/front-app.sh` follows the focused window's class.
