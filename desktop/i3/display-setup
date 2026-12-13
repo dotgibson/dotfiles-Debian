@@ -36,7 +36,7 @@ command -v xrdb >/dev/null 2>&1 && echo "Xft.dpi: $dpi" | xrdb -merge 2>/dev/nul
 # ${env:…} and keeps its own 96-DPI value as the fallback.
 gap=$(scale 8)
 height=$(scale 28)
-center=$(scale 270)
+center=$(scale 320)
 export POLYBAR_GAP="$gap"
 export POLYBAR_HEIGHT="$height"
 export POLYBAR_RADIUS="$(scale 9)"
@@ -58,16 +58,22 @@ export POLYBAR_FONT0="CaskaydiaCove Nerd Font:style=SemiBold:pixelsize=$px;$(sca
 export POLYBAR_FONT1="CaskaydiaCove Nerd Font:style=Bold:pixelsize=$px;$(scale 3)"
 # the side islands' end caps: pixelsize 22 / offset 4 fill a 28 px bar exactly (measured;
 # polybar renders a pixelsize a third larger), so both scale with the bar height
+# the workspace pills' padding, in pixels (scripts/workspaces.sh)
+export POLYBAR_WS_PAD="$(scale 3)"
+export POLYBAR_WS_GAP="$(scale 4)"
 export POLYBAR_FONT2="dotgibson caps:pixelsize=$((height * 22 / 28));$((height / 7))"
 
-# i3's gaps are pixels too: the top gap clears the bar (gap + height + gap + rim room).
+# i3's gaps are pixels too (desktop/i3/config has the Mac measurements behind them): the
+# window ring starts one bar gap + 1 below the bar, so top + inner = gap·2 + height + 1.
 if command -v i3-msg >/dev/null 2>&1; then
-  top=$((gap * 2 + height + $(scale 4)))
-  i3-msg -q "gaps top all set $top" 2>/dev/null
+  inner=$(scale 2)
+  top=$((gap * 2 + height + $(scale 1) - inner))
   # i3 reports no global gaps over IPC; i3/kali-panel reads the value from here
   echo "$top" >"${XDG_RUNTIME_DIR:-/tmp}/dotfiles-desktop-topgap${DISPLAY//[^0-9]/}" 2>/dev/null
-  i3-msg -q "gaps inner all set $gap" 2>/dev/null
-  i3-msg -q "[class=\".*\"] border pixel $(scale 5)" 2>/dev/null
+  i3-msg -q "gaps inner all set $inner" 2>/dev/null
+  i3-msg -q "gaps outer all set -$(scale 1)" 2>/dev/null
+  i3-msg -q "gaps top all set $top" 2>/dev/null
+  i3-msg -q "[class=\".*\"] border pixel $(scale 3)" 2>/dev/null
 fi
 
 # The wallpaper. feh, not xsetroot: picom paints the desktop from the _XROOTPMAP_ID
