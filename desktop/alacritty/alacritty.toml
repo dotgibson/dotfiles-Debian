@@ -1,7 +1,7 @@
 # desktop/alacritty/alacritty.toml — the Kali desktop's terminal, linked to
 # ~/.config/alacritty/alacritty.toml.
 #
-# A port of dotfiles-MacBook/ghostty/config: TokyoNight Storm, ~0.75 opacity,
+# A port of dotfiles-MacBook/ghostty/config: TokyoNight Storm, 0.9 opacity,
 # CaskaydiaCove Nerd Font with ligatures, bar cursor, 12px padding, the same
 # ctrl/shift+enter CSI-u sequences. Why Alacritty and not Ghostty on this box: it is
 # a Proxmox VM seen over RDP, so every terminal renders through software OpenGL, and
@@ -13,7 +13,10 @@
 # Colours are Tokyo Night Storm tokens from dotfiles-core theme/palette.toml.
 
 [window]
-opacity = 0.75
+# Ghostty runs 0.75 WITH a 20px blur, which averages the wallpaper into a dark glass;
+# with no blur here (no GPU) 0.75 let the bright Kali wallpaper straight through and the
+# terminal read pale blue beside the Mac's. 0.9 lands on the same dark tone.
+opacity = 0.9
 padding = { x = 12, y = 12 }
 dynamic_padding = true
 decorations = "None"

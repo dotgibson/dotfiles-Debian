@@ -191,6 +191,13 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **Desktop bar and terminal now match the Mac side by side.** The bar font drops from
+  15 to 13.5 (the same clock text measured 11% wider than sketchybar's), which also stops
+  the right island running past the screen edge; the clock span narrows to 280 to fit;
+  a gap now separates the Kali logo from the first workspace pill; and Alacritty's
+  opacity rises to 0.9, because without Ghostty's blur 0.75 let the bright wallpaper
+  wash the terminal out.
+
 - **The Kali desktop matches the Mac side by side.** Workspaces 1–5 are always on the
   bar, grey until focused, as sketchybar shows them (polybar's i3 module listed only the
   ones that existed, so a fresh login showed a lone "1"; new

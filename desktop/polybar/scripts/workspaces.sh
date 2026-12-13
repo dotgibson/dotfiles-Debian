@@ -8,9 +8,14 @@ ISLAND="#ee1d202f" BLUE="#7aa2f7" BG="#24283b" GREY="#565f89" RED="#f7768e"
 # pixels: inside the pill either side of the number, and between neighbouring numbers
 # (sketchybar's label.padding 3 + item padding 4); i3/display-setup scales both
 PAD="%{O${POLYBAR_WS_PAD:-3}}" GAP="%{O${POLYBAR_WS_GAP:-4}}"
+# extra room after the logo: the Kali dragon draws past its cell and ate the padding,
+# so the first pill touched it (sketchybar leaves a clear gap after the Apple)
+LEAD="%{O${POLYBAR_WS_LEAD:-8}}"
 
 draw() {
-  local json focused names n line="" urgent
+  # an %{O} offset is painted in the CURRENT background, which before any %{B} is the
+  # (transparent) bar's, so open with the island colour or the gaps show through
+  local json focused names n line="%{B$ISLAND}$LEAD" urgent
   json="$(i3-msg -t get_workspaces 2>/dev/null)" || return
   focused="$(jq -r '.[] | select(.focused) | .name' <<<"$json")"
   urgent=" $(jq -r '[.[] | select(.urgent) | .name] | join(" ")' <<<"$json") "
