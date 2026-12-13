@@ -156,5 +156,8 @@ fi
 if command -v tmux >/dev/null 2>&1 \
    && [[ -z "$TMUX" && -z "${DEBIAN_NO_TMUX:-}" && -z "${DOTFILES_NO_AUTOTMUX:-}" \
          && -t 1 && "$TERM_PROGRAM" != "vscode" ]]; then
-  tmux attach -t main 2>/dev/null || tmux new-session -s main
+  # DEBIAN_TMUX_SESSION picks another session: the desktop's terminals (desktop/i3/term)
+  # use `desktop`, so a terminal on the Kali desktop does not mirror your ssh login.
+  tmux attach -t "${DEBIAN_TMUX_SESSION:-main}" 2>/dev/null \
+    || tmux new-session -s "${DEBIAN_TMUX_SESSION:-main}"
 fi

@@ -191,6 +191,18 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali desktop has a wallpaper again.** `xsetroot -solid` publishes no root
+  pixmap, so picom painted the desktop plain black. `desktop/i3/display-setup` now sets
+  Kali's default wallpaper with `feh` (new in `install/desktop-packages.txt`), or the
+  picture named in `~/.config/dotfiles/desktop-wallpaper`.
+
+- **Desktop terminals no longer mirror the ssh session.** Both attached tmux's `main`.
+  `desktop/i3/term` now sets `DEBIAN_TMUX_SESSION=desktop`, which `os/debian.zsh`
+  honours in place of `main`.
+
+- **picom's xrender mode repaints the whole screen** (`use-damage = false`), to stop a
+  just-focused window going black over xrdp.
+
 - **Kali's top panel can be revealed from a windowed remote session.** It used to
   appear only when the pointer touched the screen's very top row, which a windowed
   RDP or SPICE client's title bar gets in the way of. It now appears anywhere in the
