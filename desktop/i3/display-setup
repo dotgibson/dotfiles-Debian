@@ -43,24 +43,20 @@ export POLYBAR_RADIUS="$(scale 9)"
 export POLYBAR_RIM="$(scale 2)"
 export POLYBAR_CENTER_WIDTH="$center"
 export POLYBAR_CENTER_OFFSET="50%:-$((center / 2))"
-# Side islands: polybar bars do not shrink to their content, so size them to roughly
-# what they hold (measured on a 2560-wide screen) instead of a share of the screen, and
-# fall back to the old 40% / 30% shares on a screen too narrow for that.
+# Side islands fit their content (see polybar/config.ini), so their bars only bound the
+# space: the left one a fixed share, the right one everything past the center island.
 sw="$(xdpyinfo 2>/dev/null | awk '/dimensions:/ {split($2, d, "x"); print d[1]; exit}')"
 if [[ "$sw" =~ ^[0-9]+$ ]] && ((sw > 0)); then
-  left=$(scale 600) right=$(scale 640)
+  left=$(scale 600)
   ((left > sw * 40 / 100)) && left=$((sw * 40 / 100))
-  ((right > sw * 30 / 100)) && right=$((sw * 30 / 100))
   export POLYBAR_LEFT_WIDTH="$left"
-  export POLYBAR_RIGHT_WIDTH="$right"
-  export POLYBAR_RIGHT_OFFSET="100%:-$((right + gap))"
-else
-  export POLYBAR_RIGHT_OFFSET="70%:-$gap"
 fi
+export POLYBAR_RIGHT_OFFSET="50%:$((center / 2 + gap))"
+export POLYBAR_RIGHT_WIDTH="50%:-$((center / 2 + gap * 2))"
 px=$(scale 15)
 export POLYBAR_FONT0="CaskaydiaCove Nerd Font:style=SemiBold:pixelsize=$px;$(scale 3)"
 export POLYBAR_FONT1="CaskaydiaCove Nerd Font:style=Bold:pixelsize=$px;$(scale 3)"
-# the left island's end caps: pixelsize 22 / offset 4 fill a 28 px bar exactly (measured;
+# the side islands' end caps: pixelsize 22 / offset 4 fill a 28 px bar exactly (measured;
 # polybar renders a pixelsize a third larger), so both scale with the bar height
 export POLYBAR_FONT2="dotgibson caps:pixelsize=$((height * 22 / 28));$((height / 7))"
 

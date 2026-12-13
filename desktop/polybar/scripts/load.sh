@@ -17,7 +17,7 @@ cpu)
   # delta of /proc/stat's aggregate line since the last call
   read -r _ u n s i w x y z _ </proc/stat
   busy=$((u + n + s + x + y + z)) total=$((busy + i + w))
-  cache="${XDG_RUNTIME_DIR:-/tmp}/polybar_cpu"
+  cache="${XDG_RUNTIME_DIR:-/tmp}/polybar_cpu_${UID}"
   pb=0 pt=0
   [[ -r "$cache" ]] && read -r pb pt <"$cache"
   printf '%s %s\n' "$busy" "$total" >"$cache"
