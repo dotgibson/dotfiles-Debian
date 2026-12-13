@@ -2,7 +2,7 @@
 #
 # The Linux twin of dotfiles-MacBook/aerospace/aerospace.toml and
 # dotfiles-Windows' GlazeWM config: same Alt-key vocabulary, same 5 workspaces, same
-# gaps, and the JankyBorders ring (5px, accent blue focused / comment grey not) drawn
+# gaps, and the JankyBorders ring (accent blue focused / comment grey not) drawn
 # by i3 itself. Rounded corners and transparency come from picom, the bar from polybar.
 # Colours are Tokyo Night Storm tokens from dotfiles-core theme/palette.toml.
 #
@@ -13,19 +13,24 @@ set $mod Mod1
 font pango:CaskaydiaCove Nerd Font 11
 floating_modifier $mod
 
-# ── look: borders + gaps (aerospace [gaps]; JankyBorders width=5) ─────────────
-default_border pixel 5
-default_floating_border pixel 5
+# ── look: borders + gaps (aerospace [gaps] + JankyBorders, as measured) ───────
+# Measured on the Mac at 2x: the ring is 3pt wide, its outer edge sits 1pt in from the
+# screen side and 45pt down, and neighbouring rings all but touch. JankyBorders draws
+# OUTSIDE the window and i3 draws inside it, so these are the numbers that put the
+# ring in the same place, not aerospace's own (4 / 4 / 48). i3/display-setup rescales
+# them for the DPI knob.
+default_border pixel 3
+default_floating_border pixel 3
 hide_edge_borders none
 # Force the ring on every window. Since 4.22 i3 honours _MOTIF_WM_HINTS, so an app that
 # asks for no decorations (alacritty.toml's decorations = "None") would otherwise lose
 # its border along with its title bar.
-for_window [class=".*"] border pixel 5
-gaps inner 8
-gaps outer 0
-# the bar islands float 8px down and stand 28px tall; leave the same room aerospace's
-# outer.top = 48 leaves for sketchybar
-gaps top 48
+for_window [class=".*"] border pixel 3
+gaps inner 2
+gaps outer -1
+# the bar islands float 8px down and stand 28px tall; the ring's top edge goes 9px
+# below them (inner + top = 45), where the Mac's sits under sketchybar
+gaps top 43
 
 #                       border   bg       text     indicator child_border
 client.focused          #7aa2f7  #7aa2f7  #24283b  #bb9af7   #7aa2f7

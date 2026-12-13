@@ -191,6 +191,14 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali desktop matches the Mac side by side.** Workspaces 1–5 are always on the
+  bar, grey until focused, as sketchybar shows them (polybar's i3 module listed only the
+  ones that existed, so a fresh login showed a lone "1"; new
+  `desktop/polybar/scripts/workspaces.sh`). The disk readout shows the space left
+  (`68G`) like the Mac's, still coloured by the used-% threshold. The clock island fits
+  its text instead of a fixed width. The window ring is 3px with tight gaps, measured
+  against the Mac's JankyBorders ring, instead of 5px with 8px gaps.
+
 - **The desktop bar's right island no longer cuts off its readouts.** It was a fixed share
   of the screen, so on a wide RDP session the memory, CPU and power items fell off the end.
   It now fits its content and sits flush right, drawn by its modules with rounded green

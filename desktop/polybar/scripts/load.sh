@@ -3,7 +3,7 @@
 # by the shared thresholds in dotfiles-core desktop/PARITY.shared.md:
 #   cpu      green 0-49   yellow 50-79  red 80+
 #   memory   green <70    yellow 70-87  red 88+
-#   disk     green <80    yellow 80-89  red 90+   (used %, of /)
+#   disk     green <80    yellow 80-89  red 90+   (used %, of /; the label is free space)
 #   battery  green >40    yellow 21-40  red ≤20   (charge %; hidden when there is none)
 GREEN="#9ece6a" YELLOW="#e0af68" RED="#f7768e" BLUE="#7aa2f7"
 
@@ -30,8 +30,10 @@ memory)
   out "$(rise "$pct" 70 88)" "󰍛" "$pct"
   ;;
 disk)
-  pct="$(df -P / | awk 'NR==2{sub(/%/,"",$5); print $5}')"
-  out "$(rise "${pct:-0}" 80 90)" "󰋊" "${pct:-0}"
+  # the label is the space left (68G), as sketchybar's disk.sh shows it; the colour is
+  # still the used-% threshold
+  read -r avail pct < <(df -H / | awk 'NR==2{sub(/%/,"",$5); print $4, $5}')
+  printf '%%{F%s}%s %s%%{F-}\n' "$(rise "${pct:-0}" 80 90)" "󰋊" "${avail:-?}"
   ;;
 battery)
   bat="$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' 2>/dev/null | head -1)"

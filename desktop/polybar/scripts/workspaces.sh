@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# workspaces.sh — the left island's workspace strip, drawn the way sketchybar draws it:
+# workspaces 1-5 are ALWAYS there (aerospace persistent-workspaces), unfocused numbers
+# grey, the focused one a blue pill. polybar's internal/i3 module only lists workspaces
+# that exist, so on a fresh login it showed a lone "1". Any extra workspace (6+) that
+# exists is appended. Clicking a number switches to it. Runs tailed: one line per change.
+ISLAND="#ee1d202f" BLUE="#7aa2f7" BG="#24283b" GREY="#565f89" RED="#f7768e"
+# pixels: inside the pill either side of the number, and between neighbouring numbers
+# (sketchybar's label.padding 3 + item padding 4); i3/display-setup scales both
+PAD="%{O${POLYBAR_WS_PAD:-3}}" GAP="%{O${POLYBAR_WS_GAP:-4}}"
+
+draw() {
+  local json focused names n line="" urgent
+  json="$(i3-msg -t get_workspaces 2>/dev/null)" || return
+  focused="$(jq -r '.[] | select(.focused) | .name' <<<"$json")"
+  urgent=" $(jq -r '[.[] | select(.urgent) | .name] | join(" ")' <<<"$json") "
+  names="$( { printf '%s\n' 1 2 3 4 5; jq -r '.[].name' <<<"$json"; } | awk '!seen[$0]++')"
+  while IFS= read -r n; do
+    [[ -n "$n" ]] || continue
+    if [[ "$n" == "$focused" ]]; then
+      line+="$GAP%{A1:i3-msg -q workspace number $n:}%{B$BLUE}%{F$BG}$PAD$n$PAD%{F-}%{B$ISLAND}%{A}"
+    elif [[ "$urgent" == *" $n "* ]]; then
+      line+="$GAP%{A1:i3-msg -q workspace number $n:}%{F$RED}$PAD$n$PAD%{F-}%{A}"
+    else
+      line+="$GAP%{A1:i3-msg -q workspace number $n:}%{F$GREY}$PAD$n$PAD%{F-}%{A}"
+    fi
+  done <<<"$names"
+  printf '%s\n' "$line$GAP"
+}
+
+draw
+# redraw on every workspace event; if i3 goes away, exit and let polybar restart us
+i3-msg -t subscribe -m '["workspace","output"]' 2>/dev/null | while read -r _; do draw; done
