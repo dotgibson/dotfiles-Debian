@@ -191,6 +191,12 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The desktop bar's right island no longer cuts off its readouts.** It was a fixed share
+  of the screen, so on a wide RDP session the memory, CPU and power items fell off the end.
+  It now fits its content and sits flush right, drawn by its modules with rounded green
+  ends the way the left island is, and the network readout uses the contract's compact
+  units (`↓24K ↑17K`, new `desktop/polybar/scripts/net.sh`) instead of `0 KB/s`.
+
 - **The bar's Kali logo no longer touches the workspace number.** The dragon glyph is
   wider than its cell, so the logo gets two cells of padding after it.
 
