@@ -191,6 +191,18 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali desktop has a wallpaper again.** `xsetroot -solid` publishes no root
+  pixmap, so picom painted the desktop plain black. `desktop/i3/display-setup` now sets
+  Kali's default wallpaper with `feh` (new in `install/desktop-packages.txt`), or the
+  picture named in `~/.config/dotfiles/desktop-wallpaper`.
+
+- **Desktop terminals no longer mirror the ssh session.** Both attached tmux's `main`.
+  `desktop/i3/term` now sets `DEBIAN_TMUX_SESSION=desktop`, which `os/debian.zsh`
+  honours in place of `main`.
+
+- **picom's xrender mode repaints the whole screen** (`use-damage = false`), to stop a
+  just-focused window going black over xrdp.
+
 - **The bar's front_app item shows the application's name** ("Alacritty", "Firefox"),
   as sketchybar does, instead of the window title, which changed with every prompt and
   page. `desktop/polybar/scripts/front-app.sh` follows the focused window's class.

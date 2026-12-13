@@ -108,6 +108,12 @@ echo 144 > ~/.config/dotfiles/desktop-dpi   # 120 = 125%, 144 = 150%, 192 = 200%
 `DOTFILES_DESKTOP_DPI` in the environment overrides the file. `i3/display-setup` scales
 the bar, gaps and borders and sets `Xft.dpi`, which Alacritty and rofi read.
 
+**Wallpaper.** Kali's default, set with `feh`. To use your own picture:
+
+```bash
+echo ~/Pictures/wall.jpg > ~/.config/dotfiles/desktop-wallpaper
+```
+
 **Keyboard dead at the login screen?** A minimal Kali build has no X input drivers.
 `--desktop` installs `xserver-xorg-input-all`; on a box that predates that, install it
 by hand and restart the display manager.

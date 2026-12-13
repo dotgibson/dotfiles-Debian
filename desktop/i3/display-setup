@@ -74,8 +74,26 @@ if command -v i3-msg >/dev/null 2>&1; then
   i3-msg -q "[class=\".*\"] border pixel $(scale 5)" 2>/dev/null
 fi
 
-# The root window: a solid fill, so it is right at any size, but a resize can leave the
-# new area unpainted until something sets it again.
-command -v xsetroot >/dev/null 2>&1 && xsetroot -solid "#1a1b26"
+# The wallpaper. feh, not xsetroot: picom paints the desktop from the _XROOTPMAP_ID
+# pixmap feh publishes, and a bare `xsetroot -solid` publishes none, so under picom the
+# desktop showed plain black. The picture is ~/.config/dotfiles/desktop-wallpaper (a
+# path) if set, else Kali's own default; rerun on every resize, so it always fills.
+wall=""
+[[ -r "$HOME/.config/dotfiles/desktop-wallpaper" ]] &&
+  wall="$(head -1 "$HOME/.config/dotfiles/desktop-wallpaper")"
+wall="${wall/#\~/$HOME}"
+if [[ ! -r "$wall" ]]; then
+  wall=""
+  for f in /usr/share/backgrounds/kali-16x9/default /usr/share/backgrounds/kali/kali-*16x9*.* \
+    /usr/share/backgrounds/kali/*.png /usr/share/backgrounds/kali/*.jpg \
+    /usr/share/images/desktop-base/desktop-background; do
+    [[ -r "$f" ]] && { wall="$f"; break; }
+  done
+fi
+if [[ -n "$wall" ]] && command -v feh >/dev/null 2>&1; then
+  feh --no-fehbg --bg-fill "$wall" 2>/dev/null
+elif command -v xsetroot >/dev/null 2>&1; then
+  xsetroot -solid "#1a1b26"
+fi
 
 exec "$HOME/.config/polybar/launch.sh"
