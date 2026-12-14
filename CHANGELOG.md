@@ -191,6 +191,9 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The power icon is no longer clipped by the island's right end.** Its glyph draws
+  wider than its cell, and with no space after it the rounded cap painted over its edge.
+
 - **The Kali logo, network speed and power icon now sit at the island edges, as on the
   Mac.** The last pass trimmed them with `format-padding-left`/`-right`, which polybar
   silently ignores (only `format-padding` exists), so only the clock changed. The
