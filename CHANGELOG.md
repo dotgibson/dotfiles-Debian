@@ -191,6 +191,11 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The Kali logo, network speed and power icon now sit at the island edges, as on the
+  Mac.** The last pass trimmed them with `format-padding-left`/`-right`, which polybar
+  silently ignores (only `format-padding` exists), so only the clock changed. The
+  spacing is now written into each format.
+
 - **The desktop bar's power menu drops down under the bar, as the Mac's does.** Clicking
   the power icon used to unfold lock and logout sideways inside the right island, which
   pushed it off the screen edge and hid restart and shut down. It now opens a small
