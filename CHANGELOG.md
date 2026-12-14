@@ -191,6 +191,10 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **Leaving an ssh login to a box with a desktop session takes two Ctrl-Ds again, not
+  three.** Core's tmux sets `detach-on-destroy off`, so closing the auto-attached `main`
+  session jumped you into `desktop` instead of back to the login shell. The auto-attach
+  now turns it back on for the session it attaches.
 - **The power icon is no longer clipped by the island's right end.** Its glyph draws
   wider than its cell, and with no space after it the rounded cap painted over its edge.
 
