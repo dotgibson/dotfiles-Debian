@@ -158,6 +158,12 @@ if command -v tmux >/dev/null 2>&1 \
          && -t 1 && "$TERM_PROGRAM" != "vscode" ]]; then
   # DEBIAN_TMUX_SESSION picks another session: the desktop's terminals (desktop/i3/term)
   # use `desktop`, so a terminal on the Kali desktop does not mirror your ssh login.
-  tmux attach -t "${DEBIAN_TMUX_SESSION:-main}" 2>/dev/null \
-    || tmux new-session -s "${DEBIAN_TMUX_SESSION:-main}"
+  # Core's tmux.conf sets `detach-on-destroy off` globally (closing a session jumps to
+  # another). For the auto-attached session that is wrong: exiting `main` over ssh dropped
+  # you into `desktop` instead of back to the login shell, so leaving took an extra Ctrl-D.
+  # Turn it back on for this one session, so closing it ends the attach as you'd expect.
+  _debian_tmux_s="${DEBIAN_TMUX_SESSION:-main}"
+  tmux attach -t "$_debian_tmux_s" \; set-option -t "$_debian_tmux_s" detach-on-destroy on 2>/dev/null \
+    || tmux new-session -s "$_debian_tmux_s" \; set-option -t "$_debian_tmux_s" detach-on-destroy on
+  unset _debian_tmux_s
 fi
