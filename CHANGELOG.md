@@ -191,6 +191,9 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **The power popup's last icon is no longer clipped.** The glyphs draw wider than their
+  cell and polybar clips at the content edge, so the power-off icon lost its right side.
+  Each icon now carries a space either side instead of a module margin.
 - **Leaving an ssh login to a box with a desktop session takes two Ctrl-Ds again, not
   three.** Core's tmux sets `detach-on-destroy off`, so closing the auto-attached `main`
   session jumped you into `desktop` instead of back to the login shell. The auto-attach
