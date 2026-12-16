@@ -23,6 +23,14 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Added
 
+- **yazi, viddy, ouch, jnv, ast-grep, hyperfine, watchexec and jj now install with the
+  bootstrap**, on noble, trixie and Kali alike. None of them is in any of the three
+  archives, so they used to be "`cargo install` it yourself". `bootstrap.sh` now calls
+  Core's `blib_install_tool_assets`, which fetches each missing one as a pinned release
+  binary, checks its SHA-256 and copies it to `~/.local/bin`. No compiling, and a tool
+  already on PATH is left alone. `DOTFILES_TOOL_ASSETS=0` turns it off. Takes effect with
+  the first Core release that carries the helper; until then the call is skipped.
+
 - **An opt-in Linux desktop layer for Kali** (`./bootstrap.sh --desktop`, `desktop/`).
   It gives a Kali VM reached over RDP the same look as the Mac and Windows hosts: i3
   with a 5px Tokyo Night border ring and AeroSpace's Alt-key bindings, polybar drawn as

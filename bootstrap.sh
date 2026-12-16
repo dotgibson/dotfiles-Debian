@@ -745,6 +745,17 @@ bootstrap_provision() {
     "https://github.com/sharkdp/hexyl/releases/download/v${HEXYL_VERSION}/hexyl-v${HEXYL_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
     "$HEXYL_SHA256"
 
+  # The Core tools no Debian-family archive gives us (yazi, viddy, ouch, jnv, ast-grep,
+  # hyperfine, watchexec, jj): pinned, SHA-256-checked release binaries from Core's
+  # lib/tool-assets.tsv, into ~/.local/bin. Any of them already on PATH (Kali apt, a
+  # cargo build, a hand install) is skipped. These used to be "cargo install it yourself"
+  # because noble's rustc is too old to BUILD them; a prebuilt binary has no such limit,
+  # so all three targets get them. DOTFILES_TOOL_ASSETS=0 opts out. The declare -F guard
+  # keeps this a no-op until the vendored core/ carries the helper.
+  if declare -F blib_install_tool_assets >/dev/null 2>&1; then
+    blib_install_tool_assets
+  fi
+
   # CaskaydiaCove Nerd Font — Kali desktop only (see install/tool-versions.env).
   if [[ "$OS_ID" == kali ]] && ! blib_is_wsl; then
     install_nerd_font
