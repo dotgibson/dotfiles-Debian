@@ -12,6 +12,15 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ## [Unreleased]
 
+### Security
+
+- **starship now has a 1.28.0 floor** (GHSA-r2hw-7cvg-2mf3, High). On 1.10.0 through
+  1.27.0 the prompt's `rust` module runs a path read from a repo's `rust-toolchain` file,
+  so cloning a hostile repo and `cd`-ing into it runs its code — and Core's prompt enables
+  that module. The pinned `STARSHIP_VERSION` moves 1.26.0 → 1.28.0, and the Kali line in
+  `install/packages.txt` carries `min:1.28.0`, so a Kali box whose apt build is older
+  (1.27.0 today) gets the pinned release instead and is told to purge the apt copy.
+
 ### Added
 
 - **An opt-in Linux desktop layer for Kali** (`./bootstrap.sh --desktop`, `desktop/`).

@@ -102,9 +102,11 @@ jobs:
           # Kali: the rolling target, and the only lane that exercises the
           # `# only:kali` tier at all. The other three resolve 33 names (32 untiered
           # plus unattended-upgrades, `# skip:kali`); this one resolves 57 (13 of them the Mac-parity
-          # block) and checks the two floors that ride the tier
-          # (neovim >= 0.12.0, tree-sitter-cli >= 0.26.1) — the floors that make
-          # tiering those packages in safe rather than a silent downgrade.
+          # block) and checks the three floors that ride the tier
+          # (neovim >= 0.12.0, tree-sitter-cli >= 0.26.1, starship >= 1.28.0) — the
+          # floors that make tiering those packages in safe rather than a silent
+          # downgrade. starship's is a security floor: while Kali still ships 1.27.0
+          # this lane reports it below the floor, and bootstrap fetches the pin.
           #
           # ADVISORY. Kali tracks sid, where a package can vanish for days mid-
           # migration through no fault of this repo; a hard gate would red unrelated
