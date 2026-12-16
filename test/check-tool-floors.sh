@@ -106,13 +106,14 @@ while read -r name want; do
 done <<'FLOORS'
 neovim 0.12.0
 tree-sitter-cli 0.26.1
+starship 1.28.0
 golang-go 1.22
 FLOORS
 
 # A floor must come from a DECLARATION, never from prose. packages.txt says "neovim is
 # NOT here. noble ships 0.9.5" in a comment; a field-1 match that ignored comment lines
 # would still be fooled by a name at the start of one, so both rules are asserted.
-for name in starship lazygit atuin dust delta hexyl; do
+for name in lazygit atuin dust delta hexyl; do
   got="$(_tool_floor "$name")"
   [[ -z "$got" ]] || { bad "$name — expected NO floor, read min:$got"; rc=2; }
 done
@@ -147,6 +148,15 @@ check current nvim "the pinned 0.12.4 → stand down"
 # it clears the floor, so the pinned fetch must no-op. Not the pin (0.12.4) — the FLOOR.
 stub nvim "NVIM v0.12.0"
 check current nvim "kali: apt build exactly AT the floor → no-op"
+
+# starship's floor is a SECURITY floor (GHSA-r2hw-7cvg-2mf3, fixed in 1.28.0): Kali's
+# apt 1.27.0 must lose to the pin, and the pin itself must stand down.
+stub starship "starship 1.27.0"
+check stale starship "kali apt 1.27.0, security floor 1.28.0 → install the pin"
+[[ "${SHADOWED[0]:-}" == *"below min:1.28.0"* && "${SHADOWED[0]:-}" == *"purge -y starship"* ]] ||
+  { bad "a vulnerable starship must be reported with its purge command; got '${SHADOWED[0]:-<nothing>}'"; rc=2; }
+stub starship "starship 1.28.0"
+check current starship "the pinned 1.28.0 → stand down"
 
 stub tree-sitter "tree-sitter 0.20.8"
 check stale tree-sitter "noble's 0.20.8, floor 0.26.1 → install the pin"

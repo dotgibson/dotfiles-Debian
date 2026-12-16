@@ -157,7 +157,10 @@ neovim                 # only:kali  min:0.12.0  — Core's nvim-treesitter hard-
 tree-sitter-cli        # only:kali  min:0.26.1  — nvim-treesitter's floor (core's
                        #             PORTING-MATRIX footnote 5); no Debian/Ubuntu suite
                        #             short of sid clears it, which is why Kali can
-starship               # only:kali   pinned STARSHIP_VERSION elsewhere
+starship               # only:kali  min:1.28.0  — security floor: GHSA-r2hw-7cvg-2mf3
+                       #             (cd into a cloned repo runs its code via the
+                       #             rust module, 1.10.0–1.27.0). Kali's apt build
+                       #             below it gets the pinned STARSHIP_VERSION instead
 lazygit                # only:kali   pinned LAZYGIT_VERSION elsewhere
 procs                  # only:kali   pinned PROCS_VERSION elsewhere
 xh                     # only:kali   pinned XH_VERSION elsewhere
