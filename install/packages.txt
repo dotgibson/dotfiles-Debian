@@ -94,9 +94,9 @@ python3-venv
 #
 # cargo is deliberately ABSENT. noble's rustc/cargo is 1.75, too old to build the
 # crates the other repos cargo-install (yazi, ast-grep, viddy). Rather than ship a
-# toolchain that fails halfway through a long build, those three are simply not
-# installed here — all are HAVE_*-guarded in Core, so the shell degrades cleanly.
-# Want them? `mise use -g rust` gives a current toolchain, then cargo install.
+# toolchain that fails halfway through a long build, those tools arrive as prebuilt,
+# SHA-256-checked binaries from Core's lib/tool-assets.tsv (blib_install_tool_assets,
+# called from bootstrap.sh), which needs no compiler at all.
 #
 # python3-pynvim is also absent: core/nvim sets vim.g.loaded_python3_provider = 0
 # (config/providers.lua), so the provider never loads and the package is dead weight.
@@ -170,10 +170,10 @@ yq-go                  # only:kali   mikefarah's Go yq. NOT plain `yq`, which is
                        #             than installing none. `go install`ed elsewhere.
 glow                   # only:kali   Charm's signed vendor repo elsewhere
 gum                    # only:kali   Charm's signed vendor repo elsewhere
-cargo                  # only:kali   noble's rustc 1.75 is too old to build yazi /
-                       #             ast-grep / viddy, so this repo skips all three
-                       #             there and Core HAVE_*-gates them. Kali's rustc
-                       #             builds them, so the toolchain is worth having.
+cargo                  # only:kali   noble's rustc 1.75 is too old to be useful; on
+                       #             Kali the toolchain is worth having. yazi / ast-grep
+                       #             / viddy no longer need it: they come prebuilt from
+                       #             Core's lib/tool-assets.tsv on all three targets.
 python3-pynvim         # only:kali   nvim's python provider
 wl-clipboard           # only:kali   see "Deliberately NOT here" below — the headless
 xclip                  # only:kali   rule is an ubuntu/debian fact, not a family one.

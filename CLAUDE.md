@@ -58,8 +58,9 @@ Kali has almost all of them in apt**, which is what `install/packages.txt`'s
   (`yq-go`) is in neither noble nor trixie. Installing the wrong one is worse
   than installing none, so **neither name goes in `packages.txt`**.
 - **`cargo`** — noble's rustc is **1.75**, too old to build `yazi`, `ast-grep` or
-  `viddy`. Those three are simply **not installed here**; all are `HAVE_*`-guarded
-  in Core, so the shell degrades cleanly. `mise use -g rust` if you want them.
+  `viddy`. They are not built here: they arrive as prebuilt, SHA-256-checked binaries
+  from Core's `lib/tool-assets.tsv` (`blib_install_tool_assets`, with ouch, jnv,
+  hyperfine, watchexec and jj), skipped for any tool already on PATH.
 
 Everything apt cannot honestly supply lives in `bootstrap.sh` as a pinned,
 SHA-256-verified release asset — see `install/tool-versions.env`. **A name belongs
