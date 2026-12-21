@@ -753,6 +753,9 @@ bootstrap_provision() {
   # so all three targets get them. DOTFILES_TOOL_ASSETS=0 opts out. The declare -F guard
   # keeps this a no-op until the vendored core/ carries the helper.
   if declare -F blib_install_tool_assets >/dev/null 2>&1; then
+    # No arguments on purpose: an empty name list means every tool in the table. Core's
+    # helper reads "$*" as an optional filter, which shellcheck flags here as SC2119.
+    # shellcheck disable=SC2119
     blib_install_tool_assets
   fi
 
