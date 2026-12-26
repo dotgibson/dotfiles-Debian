@@ -94,8 +94,8 @@ A second, separate block of `# only:kali` names is the **Mac-parity tier**: the 
 the MacBook Brewfile has that a desktop Kali box should too (gping, lnav, visidata,
 fastfetch, the lint gate, …). Those are Kali-only because noble/trixie are headless,
 not because noble lacks them, and they have no out-of-band fallback: a name the kali lane
-cannot resolve comes out of the list. The patched CaskaydiaCove Nerd Font rides with it
-(`install_nerd_font`, pinned as `NERDFONT_*`, Kali off-WSL only).
+cannot resolve comes out of the list. The two Nerd Fonts ride with it (Core's
+`blib_install_nerd_font`, Kali off-WSL only).
 
 **The guard is version-aware, and has to be.** A bare `command -v` cannot tell a
 sid-fresh `neovim` 0.12.4 from noble's 0.9.5, and on this family that is the whole
@@ -208,6 +208,8 @@ pre-vocabulary spelling `integrity` survives as a `.PHONY` alias of `core-verify
 - `test/check-packages.sh` — resolution + version-floor gate (what apt offers)
 - `test/check-tool-floors.sh` — the presence guard's gate (what is already installed);
   `provision()` is run by no CI lane, which is how the blind guard shipped green
+- `install/desktop-packages.txt` — the apt names for the opt-in desktop (`--desktop`); the
+  configs, fonts and services are Core's (`core/linux-desktop/`)
 - `bootstrap.sh` — apt provision + out-of-band installs + Core/OS symlink wiring
 - `core/` — vendored Core (read-only here; edit upstream in dotfiles-core)
 

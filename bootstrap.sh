@@ -23,7 +23,6 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 DO_UPGRADE=1
 DO_UNATTENDED=1
 FORCE_OS=0
-DO_DESKTOP=0
 
 # ── core/ subtree present? (inline: can't source a lib out of core/ before this) ─
 # Validate the SPECIFIC paths we depend on (zsh modules + the two libs sourced
@@ -75,8 +74,6 @@ Idempotent: safe to re-run.
   ./bootstrap.sh --no-upgrade     apt update, but skip the full-upgrade
   ./bootstrap.sh --no-unattended  don't configure unattended-upgrades (never configured on Kali)
   ./bootstrap.sh --force-os       run on a Debian-LIKE distro (Mint, Pop!_OS, Raspbian)
-  ./bootstrap.sh --desktop        also install + link the desktop layer (i3, polybar, picom,
-                                  alacritty, xrdp) — see desktop/README.md
 
 Env:
   BLIB_SU   privilege escalator; auto-resolved (empty as root, else sudo, else doas).
@@ -89,7 +86,6 @@ bootstrap_flag() {
   --no-upgrade) DO_UPGRADE=0 ;;
   --no-unattended) DO_UNATTENDED=0 ;;
   --force-os) FORCE_OS=1 ;;
-  --desktop) DO_DESKTOP=1 ;;
   *) return 1 ;;
   esac
   return 0
@@ -256,7 +252,7 @@ bootstrap_guard() {
 OUT_OF_BAND_TOOLS=(
   nvim tree-sitter starship lazygit atuin mise uv ty
   dust xh procs yq difft glow gum doggo sesh carapace op
-  delta hexyl nerdfont
+  delta hexyl
 )
 TOOL_PINS="$DOTFILES/install/tool-versions.env"
 if [[ -r "$TOOL_PINS" ]]; then
@@ -452,72 +448,14 @@ verified_tree_install() {
   blib_ok "$bin → ~/.local/opt/$optdir (linked into ~/.local/bin)"
 }
 
-# provision_desktop — the --desktop packages, then xrdp made usable. Opt-in, because
-# noble/trixie are headless and a WSL Kali has the Windows desktop already.
-provision_desktop() {
-  if blib_is_wsl; then
-    blib_warn "--desktop under WSL: the Windows host is the desktop here — skipping"
-    return 0
-  fi
+# bootstrap_desktop — declaring this is what turns Core's --desktop on: the packages here, then
+# Core installs the fonts, enables xrdp and links the configs (core/linux-desktop/README.md).
+# shellcheck disable=SC2329
+bootstrap_desktop() {
   local -a desk=()
   mapfile -t desk < <(blib_read_pkgs <(pkg_filter_lines "$DOTFILES/install/desktop-packages.txt" "$OS_ID"))
-  blib_say "desktop layer (install/desktop-packages.txt)"
+  blib_say "desktop packages (install/desktop-packages.txt)"
   apt_install "${desk[@]}"
-  # The SPICE agent's system half. i3/spice-agent starts the per-session half, which
-  # refuses to run without this daemon; it is socket-activated, so enabling the socket
-  # is enough, and it stays idle on a VM with no SPICE channel.
-  if [[ -d /run/systemd/system ]] &&
-    { command -v spice-vdagentd >/dev/null 2>&1 || [[ -x /usr/sbin/spice-vdagentd ]]; }; then
-    priv systemctl enable --now spice-vdagentd.socket >/dev/null 2>&1 ||
-      priv systemctl enable --now spice-vdagentd >/dev/null 2>&1 ||
-      note_fail "spice-vdagentd: could not enable — no clipboard or auto-resize on the SPICE console"
-  fi
-  # The login screen: a VM display boots at 1280x800 and lightdm's greeter has no SPICE
-  # agent to resize it, so full screen just stretches it. lightdm runs this before the
-  # greeter; it switches the virtual output to its preferred mode (the client monitor's
-  # size). A copy, not a link: lightdm runs as root and must not depend on a home dir.
-  if [[ -d /etc/lightdm ]]; then
-    priv install -D -m 0755 "$DOTFILES/desktop/i3/display-mode" /usr/local/libexec/dotgibson-display-mode &&
-      printf '%s\n' '# written by dotfiles-Debian bootstrap.sh --desktop (desktop/i3/display-mode)' \
-        '[Seat:*]' 'display-setup-script=/usr/local/libexec/dotgibson-display-mode' |
-      priv install -D -m 0644 /dev/stdin /etc/lightdm/lightdm.conf.d/60-dotgibson-display.conf ||
-      note_fail "lightdm: could not install the display-setup script — the login screen stays at 1280x800"
-  fi
-  if command -v xrdp >/dev/null 2>&1 || [[ -x /usr/sbin/xrdp ]]; then
-    # Debian's xrdp reads the snakeoil TLS key, which only ssl-cert can; without this
-    # the RDP client connects and then drops at the TLS handshake.
-    if getent group ssl-cert >/dev/null 2>&1 && getent passwd xrdp >/dev/null 2>&1; then
-      priv adduser xrdp ssl-cert >/dev/null 2>&1 || true
-    fi
-    if [[ -d /run/systemd/system ]]; then
-      priv systemctl enable --now xrdp >/dev/null 2>&1 &&
-        blib_ok "xrdp enabled — RDP to this box lands in i3 (~/.xsession)" ||
-        note_fail "xrdp: could not enable the service"
-    fi
-  fi
-}
-
-# install_nerd_font — the patched CaskaydiaCove family into ~/.local/share/fonts.
-# Presence is asked of fontconfig, not of PATH, so a re-run downloads nothing. Same
-# fetch + sha256 gate as every other pin (_vi_fetch); an empty or malformed pin fails
-# closed and lands in the closing report.
-install_nerd_font() {
-  local dest="$HOME/.local/share/fonts/CaskaydiaCoveNerdFont" tmp=""
-  if command -v fc-list >/dev/null 2>&1 && fc-list 2>/dev/null | grep -q 'CaskaydiaCove Nerd Font'; then
-    return 0
-  fi
-  [[ -n "$NERDFONT_VERSION" ]] || { note_fail "nerdfont: NERDFONT_VERSION unset — SKIPPED"; return 0; }
-  _vi_fetch nerdfont \
-    "https://github.com/ryanoasis/nerd-fonts/releases/download/v${NERDFONT_VERSION}/CascadiaCode.tar.xz" \
-    "$NERDFONT_SHA256" tmp || return 0
-  trap 'trap - RETURN; rm -rf "$tmp" || true' RETURN
-  mkdir -p "$dest"
-  if ! tar -xJf "$tmp/asset" -C "$dest" --wildcards '*.ttf' 2>/dev/null; then
-    note_fail "nerdfont: could not unpack CascadiaCode.tar.xz — SKIPPED"
-    return 0
-  fi
-  command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$dest" >/dev/null 2>&1
-  blib_ok "CaskaydiaCove Nerd Font → ${dest/#"$HOME"/\~}"
 }
 
 _dotfiles_go_install() { # <import-path@version> <binary-name>
@@ -667,11 +605,6 @@ bootstrap_provision() {
   apt_install "${base[@]}"
   blib_ok "base packages requested: ${#base[@]}"
 
-  # ── the desktop layer (opt-in) ──────────────────────────────────────────────
-  if ((DO_DESKTOP)); then
-    provision_desktop
-  fi
-
   # ── the frozen-archive half: pinned, verified release assets ────────────────
   # Everything below is absent from noble, or present but too old to satisfy Core.
   # Each is HAVE_*-guarded in the shell, so a failure here degrades, never aborts.
@@ -759,9 +692,13 @@ bootstrap_provision() {
     blib_install_tool_assets
   fi
 
-  # CaskaydiaCove Nerd Font — Kali desktop only (see install/tool-versions.env).
+  # The fleet's two Nerd Fonts, for a Kali desktop that is not running i3 (--desktop installs
+  # them anyway, on every target). Under WSL the Windows terminal draws the glyphs. The pins
+  # are Core's, in the file sourced here.
   if [[ "$OS_ID" == kali ]] && ! blib_is_wsl; then
-    install_nerd_font
+    # shellcheck source=core/lib/desktop-lib.sh
+    source "$DOTFILES/core/lib/desktop-lib.sh"
+    blib_install_nerd_font
   fi
 
   # Re-run the PATH prelude, HERE — immediately after the verified_install block and
@@ -973,17 +910,14 @@ bootstrap_wire_pre_loader() {
     blib_link "$DOTFILES/os/debian.$OS_ID.capabilities" "$CONFIG/zsh/os.capabilities"
   fi
 
-  # ── the desktop layer's configs (--desktop only) ─────────────────────────────
-  # Linked only when asked: ~/.xsession decides what an RDP login starts, and taking
-  # it over on a box that never asked would swap someone's Xfce for i3 unannounced.
-  if ((DO_DESKTOP)) && ! blib_is_wsl; then
-    blib_say "desktop layer: i3, polybar, picom, alacritty, ghostty, ~/.xsession"
-    blib_link "$DOTFILES/desktop/i3" "$CONFIG/i3"
-    blib_link "$DOTFILES/desktop/polybar" "$CONFIG/polybar"
-    blib_link "$DOTFILES/desktop/picom" "$CONFIG/picom"
-    blib_link "$DOTFILES/desktop/alacritty" "$CONFIG/alacritty"
-    blib_link "$DOTFILES/desktop/ghostty" "$CONFIG/ghostty"
-    blib_link "$DOTFILES/desktop/xsession" "$HOME/.xsession"
+  # ── a desktop linked before it moved into Core ──────────────────────────────
+  # This repo used to carry the desktop itself. A box set up then has links into desktop/,
+  # which is gone, and a dead ~/.xsession means the next RDP login does not open i3. Any run
+  # repairs them, --desktop or not; a box that never had the desktop is left alone.
+  if ((BLIB_DESKTOP == 0)) && [[ "$(readlink "$HOME/.xsession" 2>/dev/null)" == "$DOTFILES/desktop/xsession" ]]; then
+    # shellcheck source=core/lib/desktop-lib.sh
+    source "$DOTFILES/core/lib/desktop-lib.sh"
+    blib_link_desktop "$CONFIG"
   fi
 }
 

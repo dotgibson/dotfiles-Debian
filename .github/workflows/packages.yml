@@ -170,7 +170,7 @@ jobs:
           # core/ subtree is part of this checkout, so nothing else is needed.
           bash test/check-packages.sh install/packages.txt | tee /tmp/pkgreport.txt
           rc=${PIPESTATUS[0]}
-          # The opt-in --desktop list (desktop/README.md) is resolved in the same lane.
+          # The opt-in --desktop list (core/linux-desktop/README.md) is resolved in the same lane.
           bash test/check-packages.sh install/desktop-packages.txt | tee -a /tmp/pkgreport.txt
           drc=${PIPESTATUS[0]}
           [ "$rc" -eq 0 ] && rc=$drc
