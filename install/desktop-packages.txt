@@ -1,18 +1,18 @@
 # install/desktop-packages.txt — the opt-in Linux desktop layer (`./bootstrap.sh --desktop`).
 #
-# Kali on a Proxmox VM, reached over SPICE (VirGL, real GL) or RDP (no GL). The look matches the Mac (AeroSpace +
-# JankyBorders + sketchybar + Ghostty) and Windows (GlazeWM + Zebar + Windows Terminal)
-# hosts: tiled windows with a coloured border ring, the three-island bar up top, a
-# translucent terminal. Configs live in desktop/. Same grammar as packages.txt.
+# i3, the three-island bar and a translucent terminal, reached over RDP or the SPICE console.
+# The configs, the fonts and the services are Core's (core/linux-desktop/README.md); only the
+# names are here. Same grammar as packages.txt.
 i3-wm                  # tiling WM + its own border ring (AeroSpace / GlazeWM / JankyBorders)
 i3lock                 # the bar's lock item
 xss-lock               # turns `loginctl lock-session` into i3lock
 polybar                # the three-island bar (sketchybar / Zebar)
 picom                  # compositor: translucency + rounded corners (xrender, no GPU needed)
-alacritty              # terminal (Ghostty's role; see desktop/README.md)
+alacritty              # terminal (Ghostty's role; see core/linux-desktop/README.md)
 rofi                   # app launcher on alt-/ (Raycast's role)
-xfce4-panel            # Kali's own top panel, revealed on hover by i3/kali-panel (the macOS menu bar)
-xdotool                # i3/kali-panel: pointer position, hide/show the panel
+xfce4-panel            # the menu bar at the top edge, shown on hover by i3/host-panel
+xdotool                # i3/host-panel: pointer position, hide/show the panel
+fontconfig             # fc-list / fc-cache: the Nerd Font install asks before it downloads
 feh                    # i3/display-setup: the wallpaper (picom paints the root from it)
 x11-xserver-utils      # xsetroot (solid root window), xrdb (DPI knob), xrandr
 x11-utils              # xev + xdpyinfo — i3/screen-watch reruns the layout on a resize

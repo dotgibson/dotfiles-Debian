@@ -143,6 +143,14 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Changed
 
+- **The desktop is now Core's, the same one on every Linux distro** (`core/linux-desktop/`,
+  Core v7.22.1), and this repo's own `desktop/` is gone. `./bootstrap.sh --desktop` works as
+  before, and now matches the Mac's terminal: JetBrains Mono at the Mac's size and spacing.
+  The bar shows the distro's own logo, a menu bar appears at the top edge, and there is a
+  wallpaper. This repo keeps only the package names. **On a box that already runs the
+  desktop, re-run `./bootstrap.sh --desktop` right after pulling**: until then its links
+  point at the deleted folder. A plain or `--links-only` run repairs those links too.
+
 - **tmux auto-attaches over ssh too** (`os/debian.zsh`). The `$SSH_CONNECTION` skip is gone:
   an ssh login lands in the persistent `main` session, so a dropped link no longer loses your
   work. The skip existed to avoid nested tmux; Core now handles nesting itself (the outer tmux

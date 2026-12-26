@@ -156,8 +156,8 @@ fi
 if command -v tmux >/dev/null 2>&1 \
    && [[ -z "$TMUX" && -z "${DEBIAN_NO_TMUX:-}" && -z "${DOTFILES_NO_AUTOTMUX:-}" \
          && -t 1 && "$TERM_PROGRAM" != "vscode" ]]; then
-  # DEBIAN_TMUX_SESSION picks another session: the desktop's terminals (desktop/i3/term)
-  # use `desktop`, so a terminal on the Kali desktop does not mirror your ssh login.
+  # DEBIAN_TMUX_SESSION picks another session: the desktop's terminals
+  # (core/linux-desktop/i3/term) use `desktop`, so a terminal on the desktop does not mirror your ssh login.
   # Core's tmux.conf sets `detach-on-destroy off` globally (closing a session jumps to
   # another). For the auto-attached session that is wrong: exiting `main` over ssh dropped
   # you into `desktop` instead of back to the login shell, so leaving took an extra Ctrl-D.
