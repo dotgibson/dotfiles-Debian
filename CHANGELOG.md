@@ -23,6 +23,8 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Added
 
+- **The desktop shows Debian's own wallpaper on Debian** (`install/desktop-packages.txt`), so a box
+  is recognisable at a glance over RDP.
 - **yazi, viddy, ouch, jnv, ast-grep, hyperfine, watchexec and jj now install with the
   bootstrap**, on noble, trixie and Kali alike. None of them is in any of the three
   archives, so they used to be "`cargo install` it yourself". `bootstrap.sh` now calls
