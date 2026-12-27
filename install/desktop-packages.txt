@@ -14,6 +14,7 @@ xfce4-panel            # the menu bar at the top edge, shown on hover by i3/host
 xdotool                # i3/host-panel: pointer position, hide/show the panel
 fontconfig             # fc-list / fc-cache: the Nerd Font install asks before it downloads
 feh                    # i3/display-setup: the wallpaper (picom paints the root from it)
+desktop-base           # only:debian  the release's own picture; Kali has its own, Ubuntu is not Debian
 x11-xserver-utils      # xsetroot (solid root window), xrdb (DPI knob), xrandr
 x11-utils              # xev + xdpyinfo — i3/screen-watch reruns the layout on a resize
 xserver-xorg-input-all # X input drivers: a minimal (packer-built) Kali has none, so the
