@@ -1,0 +1,19 @@
+#!/bin/sh
+# dotgibson-session — what the login screen starts: set the account up on its first login,
+# then hand over to the desktop's own ~/.xsession.
+/usr/local/bin/dotgibson-firstrun
+
+(
+  sleep 3 # i3 has to be up before anything can sit in its tray or open a window
+  lxpolkit &
+  nm-applet &
+  # Running from the image, not from a disk: say so, and offer the installer.
+  if grep -q 'boot=live' /proc/cmdline && command -v install-debian >/dev/null; then
+    choice="$(printf '%s\n' 'Try it first' 'Install to this computer' |
+      rofi -dmenu -i -no-custom -p dotgibson -l 2)"
+    [ "$choice" = 'Install to this computer' ] && install-debian
+  fi
+) >/dev/null 2>&1 &
+
+[ -x "$HOME/.xsession" ] && exec "$HOME/.xsession"
+exec i3

@@ -45,3 +45,6 @@ local.gitconfig
 # is the safe direction to be wrong in. An OS-specific ssh need is ssh/os.conf
 # (linked to ~/.ssh/config.d/50-os.conf) and would need its own ! line here.
 ssh/*
+
+# a built image: gigabytes, rebuilt from image/build.sh
+/image/out/

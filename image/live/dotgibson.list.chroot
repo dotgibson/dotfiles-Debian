@@ -1,0 +1,75 @@
+# What a machine booted from the image needs beyond install/packages.txt and
+# install/desktop-packages.txt, which bootstrap.sh installs itself.
+
+# the live system
+live-boot
+live-config
+live-config-systemd
+user-setup
+sudo
+eject
+systemd-timesyncd
+locales
+console-setup
+keyboard-configuration
+qemu-guest-agent
+
+# what bootstrap.sh assumes a Debian machine has
+git
+curl
+ca-certificates
+xz-utils
+bash-completion
+man-db
+less
+
+# login screen, network, sound
+xserver-xorg
+lightdm
+lightdm-gtk-greeter
+dbus-user-session
+dbus-x11
+libpam-systemd
+polkitd
+pkexec
+lxpolkit
+network-manager
+network-manager-applet
+pipewire-audio
+rtkit
+alsa-utils
+libgl1-mesa-dri
+
+# a few apps
+firefox-esr
+thunar
+xclip
+xdg-utils
+xdg-user-dirs
+fonts-noto-color-emoji
+fastfetch
+
+# the installer
+calamares
+calamares-settings-debian
+squashfs-tools
+rsync
+parted
+dosfstools
+e2fsprogs
+btrfs-progs
+cryptsetup
+cryptsetup-initramfs
+os-prober
+efibootmgr
+
+# Wi-Fi and graphics on real hardware
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-mediatek
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-intel-graphics
+intel-microcode
+amd64-microcode

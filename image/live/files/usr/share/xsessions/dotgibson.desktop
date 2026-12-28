@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=dotgibson
+Comment=The dotgibson desktop
+Exec=/usr/local/bin/dotgibson-session
+Type=Application
+DesktopNames=i3
