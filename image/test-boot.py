@@ -70,7 +70,7 @@ class VM:
         names = {" ": "spc", ".": "dot", "/": "slash", "\n": "ret", ";": "semicolon",
                  "=": "equal", ",": "comma", "'": "apostrophe", "-": "minus"}
         shifted = {"_": "minus", ">": "dot", "|": "backslash", "&": "7", "~": "grave_accent",
-                   '"': "apostrophe", "$": "4", "*": "8", "(": "9", ")": "0", ":": "semicolon"}
+                   '"': "apostrophe", "$": "4", "!": "1", "*": "8", "(": "9", ")": "0", ":": "semicolon", "^": "6", "#": "3"}
         for c in text:
             if c in shifted or c.isupper():
                 keys = ["shift", shifted.get(c, c.lower())]
