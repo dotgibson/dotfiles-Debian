@@ -32,7 +32,7 @@ shot 08-user-filled
 key alt-n
 wait 4
 shot 09-summary
-key alt-i
+click 0.883 0.972
 wait 60
 shot 10-installing
 wait 240
