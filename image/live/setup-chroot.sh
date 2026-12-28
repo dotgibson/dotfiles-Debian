@@ -35,7 +35,7 @@ apt-get install -y /tmp/ghostty.deb
 ghostty --version
 
 # ruff: Neovim expects it, and nothing in bootstrap.sh installs it.
-uv tool install ruff
+"$HOME/.local/bin/uv" tool install ruff
 rm -rf /etc/xrdp /etc/ssl/private/ssl-cert-snakeoil.key /etc/ssl/certs/ssl-cert-snakeoil.pem
 
 # ── tools and fonts: from one home to the whole system ────────────────────────
