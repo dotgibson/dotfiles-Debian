@@ -33,7 +33,7 @@ type ghostty &
 key ret
 wait 15
 shot 04-ghostty
-type top -bn2 -d 5 | tail -n 25 | head -n 12
+type command top -bn2 -d 5 | tail -n 25 | head -n 12
 key ret
 wait 9
 shot 04-ghostty-load
