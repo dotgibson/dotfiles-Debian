@@ -1,0 +1,17 @@
+# Start from the image, try it without installing, open what people open first.
+wait 60
+shot 01-offer
+key ret
+wait 3
+shot 02-desktop
+key alt-ret
+wait 8
+shot 03-terminal
+type nvim .zshrc
+key ret
+wait 25
+shot 04-editor
+key alt-2
+key alt-slash
+wait 3
+shot 05-launcher

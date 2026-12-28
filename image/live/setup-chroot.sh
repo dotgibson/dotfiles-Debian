@@ -19,6 +19,8 @@ mkdir -p "$HOME"
 # it to an installed machine. op is 1Password's own software, not ours to hand on; its apt
 # source stays, so `apt install 1password-cli` works.
 apt-get purge -y --autoremove xrdp xorgxrdp ssl-cert 1password-cli
+# Purging op leaves its group, which holds the number the first real account needs.
+! getent group onepassword-cli >/dev/null || groupdel onepassword-cli
 rm -rf /etc/xrdp /etc/ssl/private/ssl-cert-snakeoil.key /etc/ssl/certs/ssl-cert-snakeoil.pem
 
 # ── tools and fonts: from one home to the whole system ────────────────────────
@@ -72,6 +74,10 @@ grep -q '"dotgibson"' "$brand"
 sed -i 's|^Name=.*|Name=Install dotgibson|; /^Name\[/d' /usr/share/applications/calamares-install-debian.desktop
 users=/etc/calamares/modules/users.conf
 printf 'user:\n  shell: /bin/zsh\n' >>"$users"
+
+# ── the first account's number is free ────────────────────────────────────────
+left="$(getent passwd | cat - <(getent group) | awk -F: '$3 >= 1000 && $3 < 60000 {print $1 ":" $3}')"
+[[ -z "$left" ]] || { echo "setup-chroot.sh: left over: $left" >&2; exit 1; }
 
 # ── nothing machine-specific in a copied image ────────────────────────────────
 rm -rf /root/.cache /root/go /tmp/* /var/tmp/*

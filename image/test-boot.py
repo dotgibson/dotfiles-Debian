@@ -70,7 +70,8 @@ class VM:
         names = {" ": "spc", ".": "dot", "/": "slash", "\n": "ret", ";": "semicolon",
                  "=": "equal", ",": "comma", "'": "apostrophe", "-": "minus"}
         shifted = {"_": "minus", ">": "dot", "|": "backslash", "&": "7", "~": "grave_accent",
-                   '"': "apostrophe", "$": "4", "!": "1", "*": "8", "(": "9", ")": "0", ":": "semicolon", "^": "6", "#": "3"}
+                   '"': "apostrophe", "$": "4", "!": "1", "*": "8", "(": "9", ")": "0", ":": "semicolon", "^": "6",
+                   "#": "3"}
         for c in text:
             if c in shifted or c.isupper():
                 keys = ["shift", shifted.get(c, c.lower())]
@@ -111,7 +112,7 @@ if a.script:
         else:
             sys.exit(f"unknown step: {op}")
 else:
-    for i in range(1, 10):
+    for i in range(1, 5):
         time.sleep(20)
         vm.shot(f"boot-{i * 20:03d}s")
 vm.stop()
