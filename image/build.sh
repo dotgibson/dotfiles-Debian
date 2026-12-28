@@ -71,6 +71,8 @@ menu=config/bootloaders/grub-pc
 mkdir -p "$menu/live-theme"
 sed 's/^title-text:.*/title-text: ""/' \
   /usr/share/live/build/bootloaders/grub-pc/live-theme/theme.txt >"$menu/live-theme/theme.txt"
+# live-build's menu waits for a key; a machine with no keyboard at hand should still start.
+{ cat /usr/share/live/build/bootloaders/grub-pc/config.cfg; echo 'set timeout=10'; } >"$menu/config.cfg"
 sed -e "s/@BG@/$BG_DARK/" -e "s/@BLUE@/$BLUE/" "$here/live/splash.svg" >splash.svg
 rsvg-convert -w 800 -h 600 splash.svg -o "$menu/splash.png"
 

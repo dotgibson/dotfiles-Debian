@@ -1,0 +1,16 @@
+# Install from the image to an empty disk, then start from that disk (image/test-boot.py).
+wait 75
+shot 01-offer
+key down
+key ret
+wait 20
+shot 02-welcome
+key alt-n
+wait 8
+shot 03-location
+key alt-n
+wait 5
+shot 04-keyboard
+key alt-n
+wait 12
+shot 05-disk
