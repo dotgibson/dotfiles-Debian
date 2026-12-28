@@ -53,9 +53,10 @@ xdg-user-dirs
 fonts-noto-color-emoji
 fastfetch
 
-# the installer
+# the installer (cracklib-runtime: without its word list every password is refused)
 calamares
 calamares-settings-debian
+cracklib-runtime
 squashfs-tools
 rsync
 parted
