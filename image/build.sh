@@ -31,7 +31,7 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends live-build git ca-certificates curl librsvg2-bin \
-  xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin
+  apt-utils xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin
 
 work="${WORK:-$(mktemp -d /var/tmp/dotgibson-image.XXXXXX)}"
 cd "$work"
