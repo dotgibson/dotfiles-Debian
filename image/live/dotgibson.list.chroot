@@ -77,7 +77,8 @@ ffmpeg
 imagemagick
 poppler-utils
 
-# what Neovim's language tools are built with or run on
+# what mise's ansible and Neovim's language tools are built with or run on
+pipx
 composer
 luarocks
 php-cli
