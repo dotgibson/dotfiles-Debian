@@ -61,12 +61,30 @@ vim.wait(120000, function()
 	return refreshed
 end, 200)
 vim.list_extend(tools, extra)
+
+-- Mason's list points jdtls at an Eclipse snapshot, and Eclipse deletes those. If that is
+-- why it failed, take the same version from Eclipse's releases, which stay.
+local function jdtls_from_release(t)
+	for k, v in pairs(t) do
+		if type(v) == "table" then
+			jdtls_from_release(v)
+		elseif type(v) == "string" then
+			t[k] = v:gsub(
+				"jdtls/snapshots/jdt%-language%-server%-.-%.tar%.gz",
+				"jdtls/milestones/1.64.0/jdt-language-server-1.64.0-202612071418.tar.gz"
+			)
+		end
+	end
+end
 for try = 1, 2 do
 	local left = 0
 	for _, name in ipairs(tools) do
 		local ok, pkg = pcall(registry.get_package, name)
 		if ok and not pkg:is_installed() then
 			left = left + 1
+			if try == 2 and name == "jdtls" then
+				jdtls_from_release(pkg.spec.source)
+			end
 			pkg:install({}, function(success, err)
 				left = left - 1
 				say((success and "ok   " or "FAIL ") .. name .. (success and "" or "  " .. tostring(err):sub(1, 400)))
