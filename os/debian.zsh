@@ -139,20 +139,17 @@ if _core_is_wsl; then
 fi
 
 # ── auto-start/attach tmux for interactive terminals ─────────────────────────
-# Land straight in a persistent `main` session for every interactive login — a WSL
-# terminal, a physical console, AND an ssh login. Over ssh is where it matters most: a
-# dropped link leaves `main` running, and the next login drops you back into it.
-#
-# This used to skip ssh ($SSH_CONNECTION set) to avoid nesting inside the client's own
-# tmux. Core now handles the nesting instead (tmux/scripts/tmux-nest.sh, Core v7.20+):
-# `ssh` from a tmux pane puts the OUTER tmux in passthrough — one bar, every key including
-# the prefix goes to this box's tmux — and the bar here shows "󰒋 <host> · L2".
+# Land straight in a persistent `main` session in every local terminal: WSL, a physical
+# console, the desktop. An ssh login is a plain shell instead: Core sets DOTFILES_NO_AUTOTMUX
+# for it before this layer loads (zsh/30-functions.zsh), and `keep` there starts or rejoins
+# `main` when the work has to survive a dropped link. DOTFILES_SSH_TMUX=1 in ~/.zshenv brings
+# the auto-attach over ssh back on this box.
 # Skips inside an existing tmux, VS Code's integrated terminal, and non-TTYs (scp/rsync
 # and `ssh host <cmd>` are covered by -t 1). Opt out with DEBIAN_NO_TMUX or the
 # fleet-wide DOTFILES_NO_AUTOTMUX (MacBook, openSUSE and Gentoo read it; Core's README
 # hero render exports it before sourcing this layer from inside vhs,
 # dotgibson/dotfiles-core#877) — both honoured, so neither name breaks. Set either in
-# ~/.zshenv; on the ssh side, DOTFILES_NO_AUTOTMUX only arrives if sshd AcceptEnv's it.
+# ~/.zshenv.
 if command -v tmux >/dev/null 2>&1 \
    && [[ -z "$TMUX" && -z "${DEBIAN_NO_TMUX:-}" && -z "${DOTFILES_NO_AUTOTMUX:-}" \
          && -t 1 && "$TERM_PROGRAM" != "vscode" ]]; then
