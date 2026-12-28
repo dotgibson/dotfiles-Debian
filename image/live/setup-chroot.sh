@@ -65,12 +65,11 @@ deluser --quiet --remove-home seed
 # ── the installer, under our name ─────────────────────────────────────────────
 # bootloaderEntryName stays "Debian": Debian's signed boot loader looks in that folder.
 brand=/etc/calamares/branding/debian/branding.desc
-sed -i -E 's|^( *(productName\|shortProductName\|versionedName\|shortVersionedName): *).*|\1"dotgibson"|' "$brand"
+sed -i -E 's#^( *(productName|shortProductName|versionedName|shortVersionedName): *).*#\1"dotgibson"#' "$brand"
 grep -q '"dotgibson"' "$brand"
 sed -i 's|^Name=.*|Name=Install dotgibson|; /^Name\[/d' /usr/share/applications/calamares-install-debian.desktop
 users=/etc/calamares/modules/users.conf
-sed -i '/^userShell:/d' "$users"
-printf 'userShell: /bin/zsh\n' >>"$users"
+printf 'user:\n  shell: /bin/zsh\n' >>"$users"
 
 # ── nothing machine-specific in a copied image ────────────────────────────────
 rm -rf /root/.cache /root/go /tmp/* /var/tmp/*

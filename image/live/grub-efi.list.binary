@@ -1,0 +1,4 @@
+# The same for a UEFI boot, Secure Boot included.
+grub-efi
+grub-efi-amd64-signed
+shim-signed

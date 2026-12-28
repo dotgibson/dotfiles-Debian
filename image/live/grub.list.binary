@@ -1,5 +1,0 @@
-# On the medium itself, so the installer can set up either kind of boot with no network.
-grub-pc
-grub-efi-amd64
-grub-efi-amd64-signed
-shim-signed

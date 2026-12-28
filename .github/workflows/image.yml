@@ -47,11 +47,6 @@ jobs:
           path: /tmp/iso
           key: image-${{ hashFiles('image/build.sh', 'image/live/**', 'bootstrap.sh', 'install/**', 'scripts/**', 'os/**', 'core.lock') }}
 
-      - name: PROBE (temporary)
-        run: |
-          mkdir -p shots
-          docker run --rm -v "$PWD/shots:/o" debian:trixie bash -c 'cd /tmp && apt-get update -qq && apt-get download -qq live-build calamares-settings-debian && for d in *.deb; do dpkg-deb -x $d x; done && tar czf /o/probe.tgz x'
-
       - name: Build the image
         if: steps.iso.outputs.cache-hit != 'true'
         run: ./image/build.sh /tmp/iso

@@ -62,14 +62,17 @@ HOME="$githome" git -C "$dest" reset -q --hard FETCH_HEAD
 HOME="$githome" git -C "$dest" remote add origin https://github.com/dotgibson/dotfiles-Debian.git
 rm -rf "$githome"
 
-# The boot menu: live-build's own, with our picture. Colours come from Core's palette.
-cp -rL /usr/share/live/build/bootloaders config/bootloaders
+# The boot menu: live-build's own, with our picture and without its title. Files here are
+# laid over /usr/share/live/build/bootloaders/grub-pc, for BIOS and UEFI alike. Colours
+# come from Core's palette.
 # shellcheck source=core/linux-desktop/polybar/scripts/palette
 source "$repo/core/linux-desktop/polybar/scripts/palette"
-sed -e "s/@BG@/$BG_DARK/" -e "s/@BLUE@/$BLUE/" \
-  "$here/live/splash.svg" >splash.svg
-rm -f config/bootloaders/grub-pc/splash.svg*
-rsvg-convert -w 1024 -h 768 splash.svg -o config/bootloaders/grub-pc/splash.png
+menu=config/bootloaders/grub-pc
+mkdir -p "$menu/live-theme"
+sed 's/^title-text:.*/title-text: ""/' \
+  /usr/share/live/build/bootloaders/grub-pc/live-theme/theme.txt >"$menu/live-theme/theme.txt"
+sed -e "s/@BG@/$BG_DARK/" -e "s/@BLUE@/$BLUE/" "$here/live/splash.svg" >splash.svg
+rsvg-convert -w 800 -h 600 splash.svg -o "$menu/splash.png"
 
 lb build
 iso="$(find . -maxdepth 1 -name '*.iso' -print -quit)"
