@@ -1,0 +1,2 @@
+# /etc/zsh/zprofile — a text-console login before the first desktop login still gets the setup.
+[[ -e "$HOME/.zshrc" || "$EUID" == 0 ]] || /usr/local/bin/dotgibson-firstrun

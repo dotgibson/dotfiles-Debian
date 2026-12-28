@@ -1,0 +1,3 @@
+# On the medium itself, so the installer can set up a BIOS boot with no network. A list of its
+# own: grub-pc and grub-efi cannot be asked for together.
+grub-pc

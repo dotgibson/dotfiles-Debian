@@ -23,6 +23,10 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Added
 
+- **A bootable image of the whole setup** (`image/build.sh`): Debian 13 with
+  `bootstrap.sh --desktop` already run, that starts from a USB stick or in a virtual machine
+  and can be installed from there. For trying on your own machines; nothing is published.
+  Remote desktop is left out of it on purpose. See `image/README.md`.
 - **The desktop shows Debian's own wallpaper on Debian** (`install/desktop-packages.txt`), so a box
   is recognisable at a glance over RDP.
 - **yazi, viddy, ouch, jnv, ast-grep, hyperfine, watchexec and jj now install with the

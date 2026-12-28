@@ -1,0 +1,9 @@
+#!/bin/sh
+# dotgibson-firstrun — link the dotfiles into a new account, once. The tools are already on
+# the image, so this only makes links and needs no network and no password.
+repo="$HOME/code/dotgibson/dotfiles-Debian"
+[ -e "$HOME/.xsession" ] && exit 0
+[ -x "$repo/bootstrap.sh" ] || exit 1
+mkdir -p "$HOME/.local/state"
+BOOTSTRAP_LOGIN_SHELL=0 "$repo/bootstrap.sh" --links-only --desktop \
+  >"$HOME/.local/state/dotgibson-firstrun.log" 2>&1
