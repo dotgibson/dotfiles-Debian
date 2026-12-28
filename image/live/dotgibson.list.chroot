@@ -23,6 +23,10 @@ bash-completion
 man-db
 less
 
+# here, not left to bootstrap.sh: our /etc/zsh/zprofile is copied in before it runs, and
+# installing zsh over a file already there stops to ask which one to keep
+zsh
+
 # login screen, network, sound
 xserver-xorg
 lightdm
