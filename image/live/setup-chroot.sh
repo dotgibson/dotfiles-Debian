@@ -60,6 +60,8 @@ mkdir -p /etc/skel/.local/share/zsh /etc/skel/.config/tmux
 cp -r /tmp/seed/.local/share/zsh/plugins /etc/skel/.local/share/zsh/
 cp -r /tmp/seed/.config/tmux/plugins /etc/skel/.config/tmux/
 chown -R root:root /etc/skel
+# The shell leaves background work behind, and an account in use cannot be removed.
+while pgrep -u seed >/dev/null; do pkill -KILL -u seed || true; sleep 0.2; done
 deluser --quiet --remove-home seed
 
 # ── the installer, under our name ─────────────────────────────────────────────
