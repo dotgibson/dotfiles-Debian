@@ -53,6 +53,40 @@ xdg-user-dirs
 fonts-noto-color-emoji
 fastfetch
 
+# every tool core-doctor knows, and the ones the Mac has, that install/packages.txt leaves
+# off a Debian box
+gh
+git-lfs
+git-absorb
+gping
+lnav
+shellcheck
+shfmt
+visidata
+asciinema
+pre-commit
+gitleaks
+lua-check
+sqlite3
+gdb
+
+# yazi's previews
+7zip
+chafa
+ffmpeg
+imagemagick
+poppler-utils
+
+# what Neovim's language tools are built with or run on
+composer
+luarocks
+php-cli
+php-xml
+php-mbstring
+libyaml-dev
+libssl-dev
+zlib1g-dev
+
 # the installer (cracklib-runtime: without its word list every password is refused)
 calamares
 calamares-settings-debian

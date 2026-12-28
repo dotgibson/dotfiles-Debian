@@ -5,7 +5,7 @@
 #   sudo ./image/build.sh [output-dir]     # default: ./image/out
 #
 # Needs root on a Debian 13 host, or Docker on anything else x86-64 (it re-runs itself in a
-# debian:trixie container). Wants about 15 GB free. The image holds the commit that is
+# debian:trixie container). Wants about 40 GB free. The image holds the commit that is
 # checked out, never the uncommitted edits around it.
 #
 # NOTHING HERE IS A SECOND INSTALLER. The shell, the tools and the desktop come from
@@ -43,6 +43,7 @@ lb config noauto \
   --apt-recommends false --apt-indices false \
   --firmware-chroot false --firmware-binary false \
   --debian-installer none --memtest none --win32-loader false \
+  --chroot-squashfs-compression-type zstd \
   --binary-images iso-hybrid --bootloaders "grub-pc,grub-efi" \
   --iso-application dotgibson --iso-publisher dotgibson --iso-volume dotgibson \
   --image-name dotgibson \

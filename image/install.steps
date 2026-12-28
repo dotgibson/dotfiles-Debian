@@ -35,7 +35,7 @@ shot 09-summary
 click 0.883 0.972
 wait 60
 shot 10-installing
-wait 240
+wait 420
 shot 11-installed
 boot-disk
 wait 8
@@ -56,3 +56,11 @@ type echo $SHELL; id; findmnt -no SOURCE,FSTYPE /; systemctl --failed --no-legen
 key ret
 wait 5
 shot 15-checks
+type clear; ls -ld .local/share/nvim .rustup; df -h / | tail -1; CORE_NO_PAGER=1 core-doctor
+key ret
+wait 6
+shot 16-tools
+type clear; nvim .zshrc
+key ret
+wait 12
+shot 17-editor
