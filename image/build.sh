@@ -31,7 +31,8 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends live-build git ca-certificates curl librsvg2-bin \
-  apt-utils xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin
+  apt-utils xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin \
+  fonts-jetbrains-mono
 
 work="${WORK:-$(mktemp -d /var/tmp/dotgibson-image.XXXXXX)}"
 cd "$work"
@@ -63,17 +64,19 @@ HOME="$githome" git -C "$dest" remote add origin https://github.com/dotgibson/do
 rm -rf "$githome"
 
 # The boot menu: live-build's own, with our picture and without its title. Files here are
-# laid over /usr/share/live/build/bootloaders/grub-pc, for BIOS and UEFI alike. Colours
-# come from Core's palette.
-# shellcheck source=core/linux-desktop/polybar/scripts/palette
-source "$repo/core/linux-desktop/polybar/scripts/palette"
+# laid over /usr/share/live/build/bootloaders/grub-pc, for BIOS and UEFI alike.
 menu=config/bootloaders/grub-pc
 mkdir -p "$menu/live-theme"
 sed 's/^title-text:.*/title-text: ""/' \
   /usr/share/live/build/bootloaders/grub-pc/live-theme/theme.txt >"$menu/live-theme/theme.txt"
 # live-build's menu waits for a key; a machine with no keyboard at hand should still start.
 { cat /usr/share/live/build/bootloaders/grub-pc/config.cfg; echo 'set timeout=10'; } >"$menu/config.cfg"
-sed -e "s/@BG@/$BG_DARK/" -e "s/@BLUE@/$BLUE/" "$here/live/splash.svg" >splash.svg
+# The organization's mark, on the mark's own background so the two are one surface.
+# logo.svg is dotfiles-web's public/logo.svg, unchanged.
+cp "$here/live/logo.svg" logo.svg
+logo_bg="$(sed -n 's/.*<rect .*fill="\(#[0-9a-f]*\)".*/\1/p' logo.svg)"
+fg="$(sed -n 's/^foreground *= *"\(#[0-9a-f]*\)".*/\1/p' "$repo/core/linux-desktop/alacritty/alacritty.toml" | head -1)"
+sed -e "s/@BG@/${logo_bg:?}/" -e "s/@FG@/${fg:?}/" "$here/live/splash.svg" >splash.svg
 rsvg-convert -w 800 -h 600 splash.svg -o "$menu/splash.png"
 
 lb build

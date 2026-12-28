@@ -1,5 +1,9 @@
 # Start from the image, try it without installing, open what people open first.
-wait 60
+wait 7
+shot 00-menu-a
+wait 4
+shot 00-menu-b
+wait 49
 shot 01-offer
 key ret
 wait 3
