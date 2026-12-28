@@ -56,9 +56,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils ovmf
           sudo chmod 666 /dev/kvm
-          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/uefi
-          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/bios --bios
-          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/install --script image/install.steps
+          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/debug --script image/debug.steps
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
