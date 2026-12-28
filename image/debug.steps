@@ -1,24 +1,22 @@
-wait 60
-key ctrl-alt-f2
 wait 5
+key e
+wait 1
+shot d0
+key down
+key down
+key ctrl-e
+type  systemd.debug-shell=1 live-config.debug
+wait 1
 shot d1
-key ret
-wait 2
-shot d2
-type gibson
-key ret
+key ctrl-x
+wait 50
+key ctrl-alt-f9
 wait 3
-type live
+type (cat /proc/cmdline; grep -c . /etc/passwd; tail -4 /etc/passwd; ls -la /home; ls -la /var/log/live /var/lib/live/config; journalctl -b -u live-config --no-pager; cat /var/log/live/config.log) > /dev/ttyS0 2>&1
 key ret
-wait 6
+wait 30
 shot d3
-type sudo sh -c "id gibson; getent passwd gibson; ls -la /home /home/gibson; grep -v '^#' /etc/lightdm/lightdm.conf; ls /var/log/live /var/lib/live/config; cat /var/log/live/*.log" > /tmp/a 2>&1
+type (cat /lib/live/config/*user-setup*; bash -x /usr/lib/user-setup/user-setup-apply; journalctl -b -p warning --no-pager) > /dev/ttyS0 2>&1
 key ret
-wait 5
-type sudo sh -c "cat /home/gibson/.xsession-errors /home/gibson/.local/state/dotgibson-firstrun.log; journalctl -b -u lightdm -u live-config --no-pager; cat /var/log/lightdm/lightdm.log; journalctl -b -p warning --no-pager" >> /tmp/a 2>&1
-key ret
-wait 6
-type sudo cp /tmp/a /dev/ttyS0
-key ret
-wait 60
+wait 40
 shot d4
