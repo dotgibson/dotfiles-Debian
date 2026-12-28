@@ -38,6 +38,22 @@ chmod -R a+rX "$HOME"
 install -Dm 0644 "$repo/core/examples/atuin-daemon.service" /etc/systemd/user/atuin-daemon.service
 systemctl --global enable atuin-daemon.service
 
+# ── menus in our colours ──────────────────────────────────────────────────────
+# The system-wide default only: an account's own ~/.config/rofi/config.rasi wins.
+# shellcheck source=core/linux-desktop/polybar/scripts/palette
+source "$repo/core/linux-desktop/polybar/scripts/palette"
+fg="$(sed -n 's/^foreground *= *"\(#[0-9a-f]*\)".*/\1/p' "$repo/core/linux-desktop/alacritty/alacritty.toml" | head -1)"
+cat >/etc/rofi.rasi <<RASI
+@theme "default"
+* {
+  background: $BG_DARK; lightbg: $BG; foreground: ${fg:?}; lightfg: $BLUE;
+  normal-background: $BG_DARK; alternate-normal-background: $BG_DARK;
+  selected-normal-background: $BLUE; selected-normal-foreground: $BG_DARK;
+  border-color: $BLUE; separatorcolor: $GREY;
+}
+window { border: 2px; border-radius: 10px; padding: 12px; }
+RASI
+
 # ── new accounts get zsh ──────────────────────────────────────────────────────
 sed -i 's|^#\?DSHELL=.*|DSHELL=/bin/zsh|' /etc/adduser.conf
 sed -i 's|^#\? *SHELL=.*|SHELL=/bin/zsh|' /etc/default/useradd

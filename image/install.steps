@@ -14,3 +14,45 @@ shot 04-keyboard
 key alt-n
 wait 12
 shot 05-disk
+click 0.148 0.14
+wait 4
+shot 06-erase
+key alt-n
+wait 4
+shot 07-user
+type tester
+key tab
+key tab
+key tab
+type tester-pw1
+key tab
+type tester-pw1
+wait 2
+shot 08-user-filled
+key alt-n
+wait 4
+shot 09-summary
+key alt-i
+wait 60
+shot 10-installing
+wait 240
+shot 11-installed
+boot-disk
+wait 8
+shot 12-disk-boot
+wait 40
+shot 13-login
+type tester
+key ret
+wait 3
+type tester-pw1
+key ret
+wait 45
+shot 14-desktop
+key alt-ret
+wait 8
+key q
+type echo $SHELL; id; findmnt -no SOURCE,FSTYPE /; systemctl --failed --no-legend; systemctl --user --failed --no-legend; dpkg -l live-boot | tail -1
+key ret
+wait 5
+shot 15-checks
