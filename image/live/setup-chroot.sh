@@ -90,6 +90,19 @@ grep -q '"dotgibson"' "$brand"
 sed -i 's|^Name=.*|Name=Install dotgibson|; /^Name\[/d' /usr/share/applications/calamares-install-debian.desktop
 users=/etc/calamares/modules/users.conf
 printf 'user:\n  shell: /bin/zsh\n' >>"$users"
+# Left to guess, it finds i3 and makes that the login screen's session instead of ours.
+printf 'defaultDesktopEnvironment:\n  executable: "/usr/local/bin/dotgibson-session"\n  desktopFile: "dotgibson"\n' \
+  >>/etc/calamares/modules/displaymanager.conf
+# What it takes off an installed system: Debian's list names packages this image never had,
+# and apt refuses the whole removal over one it cannot find.
+mapfile -t live_only < <(dpkg-query -W -f '${db:Status-Status} ${Package}\n' 'live-*' calamares calamares-settings-debian |
+  sed -n 's/^installed //p')
+{
+  printf 'backend: apt\n\noperations:\n  - remove:\n'
+  printf "      - '%s'\n" "${live_only[@]}"
+} >/etc/calamares/modules/packages.conf
+cat /etc/calamares/modules/packages.conf
+apt-get -s --purge remove "${live_only[@]}"
 
 # ── the first account's number is free ────────────────────────────────────────
 left="$(getent passwd | cat - <(getent group) | awk -F: '$3 >= 1000 && $3 < 60000 {print $1 ":" $3}')"

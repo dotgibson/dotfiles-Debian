@@ -52,7 +52,7 @@ shot 14-desktop
 key alt-ret
 wait 8
 key q
-type echo $SHELL; id; findmnt -no SOURCE,FSTYPE /; systemctl --failed --no-legend; systemctl --user --failed --no-legend; dpkg -l live-boot | tail -1
+type echo $SHELL; id; findmnt -no SOURCE,FSTYPE /; systemctl --failed --no-legend; systemctl --user --failed --no-legend; dpkg -l live-boot calamares | tail -2
 key ret
 wait 5
 shot 15-checks
