@@ -22,7 +22,7 @@ to try it or install it. Installing asks for your own name and password.
 | `live/*.list.*` | packages a machine booted from a file needs on top of `install/` |
 | `live/setup-chroot.sh` | runs `bootstrap.sh`, then moves the tools and fonts from one home to the whole system |
 | `live/files/` | the login session and `dotgibson-firstrun`, which links the dotfiles into a new account |
-| `test-boot.py` | boots the image in QEMU and takes pictures; CI runs it |
+| `test-boot.py`, `*.steps` | boots the image in QEMU, tries the desktop, installs it to an empty disk, restarts from that disk, and takes pictures of each step; CI runs it |
 
 A new account gets its own git checkout in `~/code/dotgibson/dotfiles-Debian`, so `git pull`
 works there as on any other box. The tools are in `/opt/dotgibson`, linked from

@@ -7,6 +7,8 @@ shot 02-desktop
 key alt-ret
 wait 8
 shot 03-terminal
+key q
+wait 2
 type nvim .zshrc
 key ret
 wait 25
