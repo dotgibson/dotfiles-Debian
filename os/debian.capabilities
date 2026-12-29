@@ -25,7 +25,8 @@
 # So Kali gets os/debian.kali.capabilities and bootstrap.sh relinks it, keyed on the
 # SAME /etc/os-release ID ($OS_ID) that pkg-filter.sh tiers the package list on — so
 # the declaration and the package list agree by construction rather than by coincidence.
-# THIS file is noble and trixie. Keep the two in step by hand; only one key differs.
+# THIS file is noble and trixie. Keep the two in step by hand; only that key differs, and
+# PKG_UNATTENDED_ARGS below it, which says nothing where nothing upgrades unattended.
 #
 # A `#` INSIDE A VALUE IS NOT A COMMENT — the reader keeps it. Notes go above.
 
@@ -79,6 +80,15 @@ PKG_PENDING_FIELD=2
 # KALI DOES NOT DECLARE THIS — see os/debian.kali.capabilities. The operator's
 # MAINT_SYSTEM_UPGRADE=1 is still the FIRST of the two gates; this is only the second.
 MAINT_UNATTENDED_UPGRADE=1
+
+# Passed to PKG_UPGRADE by the runner only, never by `up`, where someone can answer.
+#   --force-confdef --force-confold   A package ships a new version of a config file you
+#       edited: keep YOURS, and leave the new one beside it as <file>.dpkg-dist. Without
+#       these dpkg stops to ask, and with nobody there it fails and leaves the package
+#       half configured.
+#   DPkg::Lock::Timeout=600           Wait for unattended-upgrades to let go of the lock
+#       instead of failing at once. Same value, same reason as APT_OPTS in bootstrap.sh.
+PKG_UNATTENDED_ARGS=-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold -o DPkg::Lock::Timeout=600
 
 # ── optional tools ────────────────────────────────────────────────────────────
 # A DECLARED LIST REPLACES Core's _CORE_DOCTOR_OPTIN — it does not add to it — so this
