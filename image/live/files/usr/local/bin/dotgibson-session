@@ -3,6 +3,10 @@
 # then hand over to the desktop's own ~/.xsession.
 /usr/local/bin/dotgibson-firstrun
 
+# Running from the image: never lock by itself after ten idle minutes. Nothing on the lock
+# screen says the live account's password.
+grep -q 'boot=live' /proc/cmdline && xset s off -dpms
+
 (
   sleep 3 # i3 has to be up before anything can sit in its tray or open a window
   lxpolkit &

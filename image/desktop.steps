@@ -33,9 +33,15 @@ type ghostty &
 key ret
 wait 15
 shot 04-ghostty
-type command top -bn2 -d 5 | tail -n 25 | head -n 12
+# What an idle window costs: the script closes the terminals, so it runs on its own.
+type setsid -f bash code/dotgibson/dotfiles-Debian/image/idle-cost.sh > /tmp/idle
 key ret
-wait 9
+wait 160
+key alt-ret
+wait 10
+type clear; cat /tmp/idle
+key ret
+wait 3
 shot 04-ghostty-load
 key alt-2
 key alt-slash
