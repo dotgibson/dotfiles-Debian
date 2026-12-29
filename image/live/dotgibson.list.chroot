@@ -23,6 +23,10 @@ bash-completion
 man-db
 less
 
+# here, not left to bootstrap.sh: our /etc/zsh/zprofile is copied in before it runs, and
+# installing zsh over a file already there stops to ask which one to keep
+zsh
+
 # login screen, network, sound
 xserver-xorg
 lightdm
@@ -49,9 +53,45 @@ xdg-user-dirs
 fonts-noto-color-emoji
 fastfetch
 
-# the installer
+# every tool core-doctor knows, and the ones the Mac has, that install/packages.txt leaves
+# off a Debian box
+gh
+git-lfs
+git-absorb
+gping
+lnav
+shellcheck
+shfmt
+visidata
+asciinema
+pre-commit
+gitleaks
+lua-check
+sqlite3
+gdb
+
+# yazi's previews
+7zip
+chafa
+ffmpeg
+imagemagick
+poppler-utils
+
+# what mise's ansible and Neovim's language tools are built with or run on
+pipx
+composer
+luarocks
+php-cli
+php-xml
+php-mbstring
+libyaml-dev
+libssl-dev
+zlib1g-dev
+
+# the installer (cracklib-runtime: without its word list every password is refused)
 calamares
 calamares-settings-debian
+cracklib-runtime
 squashfs-tools
 rsync
 parted

@@ -4,6 +4,16 @@
 repo="$HOME/code/dotgibson/dotfiles-Debian"
 [ -e "$HOME/.xsession" ] && exit 0
 [ -x "$repo/bootstrap.sh" ] || exit 1
-mkdir -p "$HOME/.local/state"
+mkdir -p "$HOME/.local/state" "$HOME/.local/share"
+
+# The runtimes and Neovim's tools, already downloaded. They belong to the machine's first
+# account, which can update them in place; any other account fetches its own.
+share=/opt/dotgibson/share
+link() { if [ -O "$share/$1" ] && [ ! -e "$2" ]; then ln -s "$share/$1" "$2"; fi; }
+link nvim "$HOME/.local/share/nvim"
+link mise "$HOME/.local/share/mise"
+link rustup "$HOME/.rustup"
+link cargo "$HOME/.cargo"
+
 BOOTSTRAP_LOGIN_SHELL=0 "$repo/bootstrap.sh" --links-only --desktop \
   >"$HOME/.local/state/dotgibson-firstrun.log" 2>&1

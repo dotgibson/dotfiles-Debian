@@ -28,7 +28,7 @@ jobs:
   build:
     name: build + boot
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,6 +49,8 @@ jobs:
 
       - name: Build the image
         if: steps.iso.outputs.cache-hit != 'true'
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }} # read-only, and dead when the job ends
         run: ./image/build.sh /tmp/iso
 
       - name: Boot it
@@ -56,8 +58,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils ovmf
           sudo chmod 666 /dev/kvm
-          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/uefi
+          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/desktop --script image/desktop.steps
           python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/bios --bios
+          python3 image/test-boot.py /tmp/iso/dotgibson-amd64.iso shots/install --script image/install.steps
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
