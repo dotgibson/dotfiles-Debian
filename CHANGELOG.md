@@ -222,6 +222,14 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Fixed
 
+- **An automatic nightly upgrade no longer stops at a config file you edited**
+  (`PKG_UNATTENDED_ARGS` in `os/debian.capabilities`, Debian and Ubuntu only). When a package
+  shipped a new version of one, dpkg asked which to keep, and with nobody there it failed and
+  left the package half installed. Your version is kept now, with the new one beside it as
+  `<file>.dpkg-dist`. The upgrade also waits up to ten minutes for `unattended-upgrades` to
+  finish instead of failing at once. `up` still asks. If `maint-install --auto` is already on,
+  run it once more so its sudo rule matches.
+
 - **The power popup's last icon is no longer clipped.** The glyphs draw wider than their
   cell and polybar clips at the content edge, so the power-off icon lost its right side.
   Each icon now carries a space either side instead of a module margin.

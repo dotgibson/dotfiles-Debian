@@ -26,7 +26,8 @@
 # /etc/os-release ID ($OS_ID) that pkg-filter.sh tiers the package list on — so the
 # declaration and the package list agree by construction rather than by coincidence.
 # os/debian.capabilities is noble and trixie. Keep the two in step by hand; exactly one
-# key differs, and it is MAINT_UNATTENDED_UPGRADE.
+# key differs, MAINT_UNATTENDED_UPGRADE, and with it PKG_UNATTENDED_ARGS, which only an
+# unattended upgrade reads.
 #
 # A `#` INSIDE A VALUE IS NOT A COMMENT — the reader keeps it. Notes go above.
 
