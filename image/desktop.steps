@@ -1,0 +1,43 @@
+# Start from the image, try it without installing, open what people open first.
+wait 7
+shot 00-menu-a
+wait 4
+shot 00-menu-b
+wait 49
+shot 01-offer
+key ret
+wait 3
+shot 02-desktop
+key alt-ret
+wait 8
+shot 03-terminal
+key q
+wait 2
+type CORE_NO_PAGER=1 core-doctor
+key ret
+wait 6
+shot 03-tools
+type clear; nvim code/dotgibson/dotfiles-Debian/image/test-boot.py
+key ret
+wait 20
+shot 04-editor
+type :lua print(vim.inspect(vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients())))
+key ret
+wait 3
+shot 04-editor-servers
+key ret
+type :qa!
+key ret
+wait 2
+type ghostty &
+key ret
+wait 15
+shot 04-ghostty
+type command top -bn2 -d 5 | tail -n 25 | head -n 12
+key ret
+wait 9
+shot 04-ghostty-load
+key alt-2
+key alt-slash
+wait 3
+shot 05-launcher
