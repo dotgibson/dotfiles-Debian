@@ -8,9 +8,14 @@ shot 01-offer
 key ret
 wait 3
 shot 02-desktop
+# What the desktop costs the host as it starts (the hidden drop-down terminal included), and
+# with the first terminal open.
+wait 15
+cost login-desktop
 key alt-ret
-wait 8
+wait 15
 shot 03-terminal
+cost login-terminal
 key q
 wait 2
 type CORE_NO_PAGER=1 core-doctor
@@ -33,10 +38,16 @@ type ghostty &
 key ret
 wait 15
 shot 04-ghostty
-type command top -bn2 -d 5 | tail -n 25 | head -n 12
+# The same with every terminal closed, the drop-down too, and then with one window that runs
+# nothing: the difference is that window.
+type setsid -f sh -c "pkill -x ghostty; sleep 40; ghostty --gtk-single-instance=false -e sleep 40"
 key ret
-wait 9
-shot 04-ghostty-load
+wait 12
+cost no-terminals
+wait 23
+cost one-bare-window
+shot 04-ghostty-idle
+wait 20
 key alt-2
 key alt-slash
 wait 3
