@@ -85,7 +85,8 @@ adduser --quiet --disabled-password --gecos '' --home /tmp/seed seed
 [[ "$(id -u seed)" == 1000 ]] || { echo "setup-chroot.sh: seed is not 1000" >&2; exit 1; }
 mkdir -p /opt/dotgibson/share/{nvim,mise,rustup,cargo}
 chown -R seed: /opt/dotgibson/share
-runuser -u seed -- env -i HOME=/tmp/seed USER=seed TERM=xterm-256color PATH="$PATH" LANG=C.UTF-8 bash -euo pipefail <<'SEED'
+runuser -u seed -- env -i HOME=/tmp/seed USER=seed TERM=xterm-256color PATH="$PATH" LANG=C.UTF-8 \
+  MISE_GITHUB_TOKEN="${MISE_GITHUB_TOKEN:-}" bash -euo pipefail <<'SEED'
 cd
 dotgibson-firstrun || { cat .local/state/dotgibson-firstrun.log; exit 1; }
 [[ -x .xsession && -e .zshrc ]]

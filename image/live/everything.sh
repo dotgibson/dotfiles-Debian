@@ -12,12 +12,13 @@ share=/opt/dotgibson/share
 export MISE_DATA_DIR="$share/mise" RUSTUP_HOME="$share/rustup" CARGO_HOME="$share/cargo" MISE_YES=1
 
 cd
-echo "== runtimes"
+echo "== runtimes (GitHub token: ${MISE_GITHUB_TOKEN:+yes})"
 mise install || mise install   # one retry, for a download that dropped
 missing="$(mise ls --missing 2>/dev/null)"
 [[ -z "$missing" ]] || { echo "everything.sh: runtimes missing: $missing" >&2; exit 1; }
 mise exec rust -- rustup component add rustfmt clippy rust-analyzer
 mise exec rust -- rustup component remove rust-docs || true   # 600 MB of offline HTML
+unset MISE_GITHUB_TOKEN
 
 # Appended, so Mason builds its Python tools on Debian's python3 and not on mise's, which
 # `mise upgrade` replaces.

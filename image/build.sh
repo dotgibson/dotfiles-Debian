@@ -24,7 +24,7 @@ if [[ "$codename" != trixie ]]; then
   command -v docker >/dev/null 2>&1 || { echo "build.sh: needs Debian 13 or Docker" >&2; exit 1; }
   # --privileged: live-build mounts /proc and /sys inside the tree it is building.
   exec docker run --rm --privileged -v "$repo:/src:ro" -v "$out:/out" -v /work \
-    -e WORK=/work debian:trixie bash /src/image/build.sh /out
+    -e WORK=/work -e MISE_GITHUB_TOKEN debian:trixie bash /src/image/build.sh /out
 fi
 ((EUID == 0)) || { echo "build.sh: run it with sudo" >&2; exit 1; }
 
@@ -52,6 +52,13 @@ lb config noauto \
 cp "$here"/live/*.list.* config/package-lists/
 cp -rT "$here/live/files" config/includes.chroot_after_packages
 install -m 0755 "$here/live/setup-chroot.sh" config/hooks/normal/9000-dotgibson.hook.chroot
+
+# Optional: a GitHub token for mise's downloads, whose release and attestation lookups share
+# GitHub's 60 anonymous requests an hour with everyone behind the same address (CI's runners
+# run out). It is handed to the hooks as an environment variable, never as a file inside.
+if [[ -n "${MISE_GITHUB_TOKEN:-}" ]]; then
+  (umask 077; echo "MISE_GITHUB_TOKEN=$MISE_GITHUB_TOKEN" >config/environment.chroot)
+fi
 
 # This repo at the checked-out commit, as every new account's own git checkout. A private
 # HOME, because git refuses a repository another user owns until told otherwise.

@@ -49,6 +49,8 @@ jobs:
 
       - name: Build the image
         if: steps.iso.outputs.cache-hit != 'true'
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }} # read-only, and dead when the job ends
         run: ./image/build.sh /tmp/iso
 
       - name: Boot it
