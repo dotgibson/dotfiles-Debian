@@ -33,16 +33,22 @@ type ghostty &
 key ret
 wait 15
 shot 04-ghostty
-# What an idle window costs: the script closes the terminals, so it runs on its own.
-type setsid -f bash code/dotgibson/dotfiles-Debian/image/idle-cost.sh > /tmp/idle
+# What an idle desktop and an idle Ghostty window cost the host. The window closes itself, and
+# every other terminal is closed first, because a window that prints is not idle.
+type setsid -f sh -c "pkill -x ghostty; sleep 40; ghostty --gtk-single-instance=false --async-backend=io_uring -e sleep 40; ghostty --gtk-single-instance=false --async-backend=epoll -e sleep 40; ghostty --gtk-single-instance=false --async-backend=epoll --custom-shader= --cursor-style-blink=false -e sleep 40"
 key ret
-wait 160
-key alt-ret
-wait 10
-type clear; cat /tmp/idle
-key ret
-wait 3
-shot 04-ghostty-load
+wait 12
+cost idle-desktop
+wait 23
+cost ghostty-io_uring
+shot 04-ghostty-idle
+wait 20
+cost ghostty-epoll
+shot 04-ghostty-idle-epoll
+wait 23
+cost ghostty-plain
+shot 04-ghostty-idle-plain
+wait 20
 key alt-2
 key alt-slash
 wait 3

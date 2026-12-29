@@ -80,6 +80,19 @@ class VM:
             self.cmd("send-key", keys=[{"type": "qcode", "data": k} for k in keys])
             time.sleep(0.06)
 
+    def cost(self, name):
+        """How many of the host's CPU cores the machine keeps busy, over 20 seconds."""
+        def ticks():
+            with open(f"/proc/{self.proc.pid}/stat") as f:
+                return sum(map(int, f.read().rsplit(")", 1)[1].split()[11:13]))
+        before = ticks()
+        time.sleep(20)
+        cores = (ticks() - before) / os.sysconf("SC_CLK_TCK") / 20
+        line = f"{name}: {cores:.2f} cores"
+        print(line, flush=True)
+        with open(os.path.join(a.out, "cost.txt"), "a") as f:
+            f.write(line + "\n")
+
     def click(self, x, y):
         self.cmd("input-send-event", events=[
             {"type": "abs", "data": {"axis": ax, "value": int(v * 32767)}}
@@ -107,7 +120,7 @@ if a.script:
             vm = VM(None)
         elif op == "click":
             vm.click(*map(float, rest.split()))
-        elif op in ("shot", "key", "type"):
+        elif op in ("shot", "key", "type", "cost"):
             getattr(vm, op)(rest)
         else:
             sys.exit(f"unknown step: {op}")
