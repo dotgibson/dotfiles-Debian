@@ -23,6 +23,12 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Added
 
+- **The pinned tools install on ARM (aarch64) too.** `bootstrap.sh` skipped all fourteen of
+  them on any CPU but x86-64, so an ARM server or a 64-bit Raspberry Pi got no neovim new
+  enough for Core, no starship, no lazygit and so on. `install/tool-versions.env` now holds a
+  second hash per tool, `scripts/update-tool-checksums.sh` refreshes both, `make tool-pins`
+  checks that each CPU downloads what is pinned for it, and `arm64.yml` runs the real
+  bootstrap on an ARM machine.
 - **A bootable image of the whole setup** (`image/build.sh`): Debian 13 with
   `bootstrap.sh --desktop` already run, that starts from a USB stick or in a virtual machine
   and can be installed from there. For trying on your own machines; nothing is published.

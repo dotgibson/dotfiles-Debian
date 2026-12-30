@@ -315,10 +315,13 @@ _vi_fetch() {
   have_current_tool "$_vi_bin" && return 1
 
   local _vi_arch; _vi_arch="$(uname -m)"
-  if [[ "$_vi_arch" != x86_64 ]]; then
+  case "$_vi_arch" in
+  x86_64 | aarch64) ;;
+  *)
     note_fail "$_vi_bin: no pinned asset for $_vi_arch — install it by hand"
     return 1
-  fi
+    ;;
+  esac
   if [[ -z "$_vi_want" || ! "$_vi_want" =~ ^[0-9a-f]{64}$ ]]; then
     note_fail "$_vi_bin: no valid SHA-256 pin in install/tool-versions.env — SKIPPED"
     return 1
@@ -341,6 +344,14 @@ _vi_fetch() {
   fi
   printf -v "$_vi_outvar" '%s' "$_vi_dir"
   return 0
+}
+
+# tool_sha <KEY> — the pinned SHA-256 of KEY's asset for THIS machine's CPU. An unset one
+# prints empty, which _vi_fetch refuses.
+tool_sha() {
+  local _ts_var="$1_SHA256"
+  [[ "$(uname -m)" == aarch64 ]] && _ts_var="$1_SHA256_AARCH64"
+  printf '%s' "${!_ts_var:-}"
 }
 
 # verified_install <binary> <asset-url> <sha256> [inner-name]
@@ -609,54 +620,61 @@ bootstrap_provision() {
   # Everything below is absent from noble, or present but too old to satisfy Core.
   # Each is HAVE_*-guarded in the shell, so a failure here degrades, never aborts.
 
+  # Same releases, two CPUs, and upstreams spell the CPU three ways. starship publishes only
+  # a musl build for ARM; it is static, so it runs here.
+  local cpu=x86_64 cpu_arm64=x86_64 cpu_x64=x64 starship_libc=gnu
+  if [[ "$(uname -m)" == aarch64 ]]; then
+    cpu=aarch64 cpu_arm64=arm64 cpu_x64=arm64 starship_libc=musl
+  fi
+
   # neovim — noble ships 0.9.5; core/nvim's pinned nvim-treesitter (main) hard-requires
   # 0.12. This is the one non-negotiable out-of-band install: without it the editor half
   # of the stack does not work at all. Tree install, not single-binary (see the helper).
   verified_tree_install nvim \
-    "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-x86_64.tar.gz" \
-    "$NVIM_SHA256" "nvim-linux-x86_64" "bin/nvim"
+    "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-${cpu_arm64}.tar.gz" \
+    "$(tool_sha NVIM)" "nvim-linux-${cpu_arm64}" "bin/nvim"
 
   # tree-sitter CLI — floor is 0.26.1 (core/PORTING-MATRIX.md); noble has 0.20.8, and
   # NO Debian/Ubuntu suite short of sid clears it. Ships as a plain .gz of the bare
   # binary, which is why verified_install grew a gunzip branch.
   verified_install tree-sitter \
-    "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREESITTER_VERSION}/tree-sitter-linux-x64.gz" \
-    "$TREESITTER_SHA256"
+    "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREESITTER_VERSION}/tree-sitter-linux-${cpu_x64}.gz" \
+    "$(tool_sha TREESITTER)"
 
   # Absent from noble entirely.
   verified_install starship \
-    "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/starship-x86_64-unknown-linux-gnu.tar.gz" \
-    "$STARSHIP_SHA256"
+    "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/starship-${cpu}-unknown-linux-${starship_libc}.tar.gz" \
+    "$(tool_sha STARSHIP)"
   verified_install lazygit \
-    "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_x86_64.tar.gz" \
-    "$LAZYGIT_SHA256"
+    "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_${cpu_arm64}.tar.gz" \
+    "$(tool_sha LAZYGIT)"
   verified_install atuin \
-    "https://github.com/atuinsh/atuin/releases/download/v${ATUIN_VERSION}/atuin-x86_64-unknown-linux-gnu.tar.gz" \
-    "$ATUIN_SHA256"
+    "https://github.com/atuinsh/atuin/releases/download/v${ATUIN_VERSION}/atuin-${cpu}-unknown-linux-gnu.tar.gz" \
+    "$(tool_sha ATUIN)"
   verified_install mise \
-    "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-x64.tar.gz" \
-    "$MISE_SHA256"
+    "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-${cpu_x64}.tar.gz" \
+    "$(tool_sha MISE)"
   verified_install uv \
-    "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz" \
-    "$UV_SHA256"
+    "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${cpu}-unknown-linux-gnu.tar.gz" \
+    "$(tool_sha UV)"
   # dust: the apt package would be `du-dust` (binary `dust`), but it is not in noble.
   # Installed out-of-band the binary is plainly `dust`, so Core's du-dust→dust name
   # resolution is simply a no-op on this box. Do not "fix" that.
   verified_install dust \
-    "https://github.com/bootandy/dust/releases/download/v${DUST_VERSION}/dust-v${DUST_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-    "$DUST_SHA256"
+    "https://github.com/bootandy/dust/releases/download/v${DUST_VERSION}/dust-v${DUST_VERSION}-${cpu}-unknown-linux-gnu.tar.gz" \
+    "$(tool_sha DUST)"
   verified_install xh \
-    "https://github.com/ducaale/xh/releases/download/v${XH_VERSION}/xh-v${XH_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
-    "$XH_SHA256"
+    "https://github.com/ducaale/xh/releases/download/v${XH_VERSION}/xh-v${XH_VERSION}-${cpu}-unknown-linux-musl.tar.gz" \
+    "$(tool_sha XH)"
   # procs ships a .zip — the second shape verified_install had to learn.
   verified_install procs \
-    "https://github.com/dalance/procs/releases/download/v${PROCS_VERSION}/procs-v${PROCS_VERSION}-x86_64-linux.zip" \
-    "$PROCS_SHA256"
+    "https://github.com/dalance/procs/releases/download/v${PROCS_VERSION}/procs-v${PROCS_VERSION}-${cpu}-linux.zip" \
+    "$(tool_sha PROCS)"
   # difftastic's binary is `difft`, not the package name. Opt-in (Core gates on
   # HAVE_DIFFT), so a skip here is harmless.
   verified_install difft \
-    "https://github.com/Wilfred/difftastic/releases/download/${DIFFT_VERSION}/difft-x86_64-unknown-linux-gnu.tar.gz" \
-    "$DIFFT_SHA256"
+    "https://github.com/Wilfred/difftastic/releases/download/${DIFFT_VERSION}/difft-${cpu}-unknown-linux-gnu.tar.gz" \
+    "$(tool_sha DIFFT)"
 
   # delta and hexyl — the two names apt has on noble and trixie but NOT on kali-rolling
   # (proven by the kali packages lane, which is the only place that difference shows).
@@ -672,11 +690,11 @@ bootstrap_provision() {
   # — which is what you want here. Comparing against DELTA_VERSION/HEXYL_VERSION instead
   # would re-download on every noble run, since apt's build trails the pin by design.
   verified_install delta \
-    "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/delta-${DELTA_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-    "$DELTA_SHA256"
+    "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/delta-${DELTA_VERSION}-${cpu}-unknown-linux-gnu.tar.gz" \
+    "$(tool_sha DELTA)"
   verified_install hexyl \
-    "https://github.com/sharkdp/hexyl/releases/download/v${HEXYL_VERSION}/hexyl-v${HEXYL_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
-    "$HEXYL_SHA256"
+    "https://github.com/sharkdp/hexyl/releases/download/v${HEXYL_VERSION}/hexyl-v${HEXYL_VERSION}-${cpu}-unknown-linux-gnu.tar.gz" \
+    "$(tool_sha HEXYL)"
 
   # The Core tools no Debian-family archive gives us (yazi, viddy, ouch, jnv, ast-grep,
   # hyperfine, watchexec, jj): pinned, SHA-256-checked release binaries from Core's
@@ -717,8 +735,8 @@ bootstrap_provision() {
       uv tool install ty >/dev/null 2>&1 || note_fail "ty: uv tool install failed"
     else
       verified_install ty \
-        "https://github.com/astral-sh/ty/releases/download/${TY_VERSION}/ty-x86_64-unknown-linux-gnu.tar.gz" \
-        "$TY_SHA256"
+        "https://github.com/astral-sh/ty/releases/download/${TY_VERSION}/ty-${cpu}-unknown-linux-gnu.tar.gz" \
+        "$(tool_sha TY)"
     fi
   fi
 
