@@ -1,0 +1,61 @@
+# .github/workflows/arm64.yml
+# ──────────────────────────────────────────────────────────────────────────────
+# The real bootstrap on an ARM machine, because a checksum only proves the download is the
+# file we pinned, not that it starts. Every other lane here is x86_64, which is how ARM
+# boxes went without neovim and thirteen other tools and nothing turned red.
+#
+# NOT a required status check: it is path-filtered, and a required check that never runs
+# would deadlock every unrelated PR.
+# ──────────────────────────────────────────────────────────────────────────────
+name: arm64
+
+on:
+  pull_request:
+    paths:
+      - 'bootstrap.sh'
+      - 'install/packages.txt'
+      - 'install/tool-versions.env'
+      - 'scripts/tool-floor.sh'
+      - '.github/workflows/arm64.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bootstrap:
+    name: real bootstrap (${{ matrix.image }}, arm64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04', 'debian:trixie']
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Install checkout prerequisites
+        run: apt-get update -qq && apt-get install -y -q --no-install-recommends git ca-certificates curl
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the real bootstrap
+        run: ./bootstrap.sh
+
+      - name: Every pinned tool starts
+        run: |
+          export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+          rc=0
+          for t in nvim tree-sitter starship lazygit atuin mise uv dust xh procs difft delta hexyl; do
+            if out="$("$t" --version 2>&1)"; then echo "ok   $t: ${out%%$'\n'*}"
+            else echo "::error::$t does not start on arm64: ${out%%$'\n'*}"; rc=1; fi
+          done
+          # ty comes from uv there, so its pin is only checked for a download, not a start.
+          exit "$rc"
+        shell: bash

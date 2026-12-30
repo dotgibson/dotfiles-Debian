@@ -205,6 +205,8 @@ pre-vocabulary spelling `integrity` survives as a `.PHONY` alias of `core-verify
 - `install/packages.txt` — only what apt can honestly satisfy (with `# min:` floors)
 - `install/tool-versions.env` — the pinned, SHA-256'd out-of-band assets
 - `scripts/update-tool-checksums.sh` — refresh those pins (`--check`, `--latest`)
+- `test/check-tool-pins.sh` — on x86_64 and aarch64, the URLs `bootstrap.sh` downloads are the
+  ones `tool-versions.env` holds hashes for; `arm64.yml` then runs them on an ARM machine
 - `test/check-packages.sh` — resolution + version-floor gate (what apt offers)
 - `test/check-tool-floors.sh` — the presence guard's gate (what is already installed);
   `provision()` is run by no CI lane, which is how the blind guard shipped green

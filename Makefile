@@ -23,7 +23,7 @@
 # would print that and run nothing, which is exactly the silently-green suite Core's
 # register refuses to credit (dotfiles-core#691).
 .PHONY: help lint shellcheck syntax zsh-syntax trap-guard apt-first markdown check dry-run links-only \
-        packages-check test tool-floors tool-checksums core-verify integrity hooks clean capabilities
+        packages-check test tool-floors tool-pins tool-checksums core-verify integrity hooks clean capabilities
 
 # Repo-owned shell only — core/ is gated upstream. Mirrors the reusable gate's
 # `git ls-files '*.sh' ':!:core/**'`.
@@ -43,7 +43,7 @@ help: ## Show this help
 	@grep -E '^[a-z][a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) \
 		| sed -E 's/:.*## /\t/' | sort | awk -F'\t' '{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-lint: shellcheck syntax zsh-syntax trap-guard apt-first tool-floors capabilities ## The gate: shellcheck + bash -n + zsh -n + trap discipline + apt ordering + the presence guard
+lint: shellcheck syntax zsh-syntax trap-guard apt-first tool-floors tool-pins capabilities ## The gate: shellcheck + bash -n + zsh -n + trap discipline + apt ordering + the presence guard + the pins
 	@printf '\033[32m✓\033[0m lint clean\n'
 
 shellcheck: ## ShellCheck the repo-owned bash (excludes the vendored core/)
@@ -160,7 +160,7 @@ packages-check: ## Do all install/packages.txt names resolve, and clear their ve
 # (dotfiles-core#691). `test` is the canonical entry point for everything under test/, so
 # it gathers the suite scripts as prerequisites rather than repeating their command lines
 # — a new test/ script is added here, not folded into another target's recipe.
-test: packages-check tool-floors ## Run the repo's own suite (everything under test/)
+test: packages-check tool-floors tool-pins ## Run the repo's own suite (everything under test/)
 	@printf '\033[32m✓\033[0m tests pass\n'
 
 tool-floors: ## Does the presence guard still refuse a too-old apt build (and still no-op on a good one)?
@@ -172,6 +172,9 @@ tool-floors: ## Does the presence guard still refuse a too-old apt build (and st
 	@# In `lint` for the reason trap-guard is: CI's bootstrap job only runs
 	@# --links-only, so provision() and its guards are executed by no lane anywhere.
 	@./test/check-tool-floors.sh
+
+tool-pins: ## Does bootstrap download, on x86_64 and ARM, exactly what is pinned? (offline)
+	@./test/check-tool-pins.sh
 
 tool-checksums: ## Re-verify the pinned out-of-band assets against install/tool-versions.env
 	@./scripts/update-tool-checksums.sh --check

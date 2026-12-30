@@ -92,7 +92,8 @@ rolling or near-rolling distro. So more of the stack falls outside apt here than
 anywhere else in the system — most sharply **neovim** (noble ships 0.9.5; Core's
 pinned nvim-treesitter needs 0.12) and **tree-sitter-cli** (noble 0.20.8, floor
 0.26.1). Those arrive as pinned, SHA-256-verified upstream release assets, never
-`curl | sh`; see `install/tool-versions.env`. That is a property of the release
+`curl | sh`; see `install/tool-versions.env`. Both x86-64 and ARM (aarch64) are pinned,
+so an ARM server or a Raspberry Pi on a 64-bit OS gets the same tools. That is a property of the release
 date, not a design choice. The full docs live on the [documentation site][docs].
 
 The system is three layers, each building on the one below:

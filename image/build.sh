@@ -18,7 +18,7 @@ out="${1:-$here/out}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
-[[ "$(uname -m)" == x86_64 ]] || { echo "build.sh: x86-64 only (the pinned tools are)" >&2; exit 1; }
+[[ "$(uname -m)" == x86_64 ]] || { echo "build.sh: x86-64 only (this recipe's boot files are)" >&2; exit 1; }
 codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-}")"
 if [[ "$codename" != trixie ]]; then
   command -v docker >/dev/null 2>&1 || { echo "build.sh: needs Debian 13 or Docker" >&2; exit 1; }
