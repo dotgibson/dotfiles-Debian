@@ -14,6 +14,10 @@ Changes to `core/` are **not** listed here — they arrive as Core releases; see
 
 ### Security
 
+- **starship's floor is now 1.28.1** (GHSA-m9f3-8c77-j6v5, High). Before it, the prompt's
+  `package` module runs `nimble` on a `.nimble` file in the current directory, and nimble
+  executes code from that file, so `cd`-ing into a hostile repo runs its code on a box with
+  Nim installed. The pin and the Kali `min:` both move from 1.28.0.
 - **starship now has a 1.28.0 floor** (GHSA-r2hw-7cvg-2mf3, High). On 1.10.0 through
   1.27.0 the prompt's `rust` module runs a path read from a repo's `rust-toolchain` file,
   so cloning a hostile repo and `cd`-ing into it runs its code — and Core's prompt enables
