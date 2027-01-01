@@ -106,7 +106,7 @@ while read -r name want; do
 done <<'FLOORS'
 neovim 0.12.0
 tree-sitter-cli 0.26.1
-starship 1.28.0
+starship 1.28.1
 golang-go 1.22
 FLOORS
 
@@ -149,14 +149,14 @@ check current nvim "the pinned 0.12.4 → stand down"
 stub nvim "NVIM v0.12.0"
 check current nvim "kali: apt build exactly AT the floor → no-op"
 
-# starship's floor is a SECURITY floor (GHSA-r2hw-7cvg-2mf3, fixed in 1.28.0): Kali's
+# starship's floor is a SECURITY floor (GHSA-m9f3-8c77-j6v5, fixed in 1.28.1): Kali's
 # apt 1.27.0 must lose to the pin, and the pin itself must stand down.
 stub starship "starship 1.27.0"
-check stale starship "kali apt 1.27.0, security floor 1.28.0 → install the pin"
-[[ "${SHADOWED[0]:-}" == *"below min:1.28.0"* && "${SHADOWED[0]:-}" == *"purge -y starship"* ]] ||
+check stale starship "kali apt 1.27.0, security floor 1.28.1 → install the pin"
+[[ "${SHADOWED[0]:-}" == *"below min:1.28.1"* && "${SHADOWED[0]:-}" == *"purge -y starship"* ]] ||
   { bad "a vulnerable starship must be reported with its purge command; got '${SHADOWED[0]:-<nothing>}'"; rc=2; }
-stub starship "starship 1.28.0"
-check current starship "the pinned 1.28.0 → stand down"
+stub starship "starship 1.28.1"
+check current starship "the pinned 1.28.1 → stand down"
 
 stub tree-sitter "tree-sitter 0.20.8"
 check stale tree-sitter "noble's 0.20.8, floor 0.26.1 → install the pin"
